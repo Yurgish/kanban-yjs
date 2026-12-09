@@ -10,7 +10,8 @@
     "typecheck": "tsc -b",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "experiments": "vitest run --passWithNoTests",
+    "test": "vitest run",
+    "experiments": "vitest run experiments --passWithNoTests",
     "preview": "vite preview"
   },
   "dependencies": {

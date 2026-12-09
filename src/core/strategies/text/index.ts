@@ -1,0 +1,2 @@
+export type { TextStrategy } from "./types.ts";
+export { yTextStrategy } from "./yText.ts";

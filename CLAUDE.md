@@ -6,11 +6,14 @@ Local-first kanban board on Yjs, used as a test bench for comparing CRDT data st
 
 - `npm run dev`: Vite app
 - `npm run server`: y-websocket relay on `localhost:1234`
-- `npm run experiments`: Vitest experiments (`experiments/**/*.test.ts`, Node, no browser or server)
+- `npm run test`: all Vitest tests: unit tests next to the code (`src/**/*.test.ts`) and experiments
+- `npm run experiments`: experiments only (`experiments/**/*.test.ts`, Node, no browser or server)
 - `npm run typecheck`: `tsc -b`
 - `npm run lint` / `npm run lint:fix`: Biome (lint, format, import order, layer boundaries)
 
-A task is done only when `npm run lint`, `npm run typecheck` and `npm run experiments` all pass.
+A task is done only when `npm run lint`, `npm run typecheck` and `npm run test` all pass.
+
+Run Vitest from PowerShell, not Git Bash. Git Bash spells the drive `d:` in lowercase, Vitest then loads twice and every test fails with "Cannot read properties of undefined (reading 'config')".
 
 ## Layers (enforced by `biome.json`; see PRD §7.3)
 
