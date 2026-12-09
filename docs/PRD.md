@@ -329,7 +329,7 @@ kanban-yjs/
 ├── tsconfig.json           // project references
 ├── tsconfig.app.json       // src + experiments; aliases @shared, @core, @sync, @ui, @features, @app, @experiments
 ├── tsconfig.node.json      // vite.config.ts, vitest.config.ts
-├── vite.config.ts          // aliases from tsconfig (vite-tsconfig-paths)
+├── vite.config.ts          // aliases from tsconfig (resolve.tsconfigPaths)
 ├── vitest.config.ts        // runs experiments/**/*.test.ts in Node
 ├── biome.json              // lint, format, layer boundaries
 ├── CLAUDE.md
@@ -435,7 +435,7 @@ Each alias points directly to a layer's `index.ts`, so only the public API can b
 }
 ```
 
-- Vite and Vitest take aliases from tsconfig through `vite-tsconfig-paths`, so there is one source of truth.
+- Vite and Vitest resolve aliases from tsconfig natively (`resolve.tsconfigPaths: true`, Vite 8), so there is one source of truth and no plugin.
 - `experiments/` is in the `include` of `tsconfig.app.json`, so the aliases also resolve there.
 - Biome enforces the boundaries with `style/noRestrictedImports`, configured per folder in `overrides`. Each "May not import" cell of §7.3 is one override block in `biome.json`.
 - Each block lists the forbidden aliases and packages, plus relative paths into forbidden layers (`**/core/**` and similar). This stops a relative import from bypassing the alias.
