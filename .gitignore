@@ -23,3 +23,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Experiment fragments (merged into results/<date>.* after a run)
+experiments/results/.parts/

@@ -341,10 +341,11 @@ An arrow means "may import". A layer may import from any lower layer, not only t
 kanban-yjs/
 ├── package.json            // exact versions
 ├── tsconfig.json           // project references
-├── tsconfig.app.json       // src + experiments; aliases @shared, @core, @sync, @ui, @features, @app, @experiments
+├── tsconfig.app.json       // src; aliases @shared, @core, @sync, @ui, @features, @app
+├── tsconfig.experiments.json // experiments: Node types, aliases @shared, @core
 ├── tsconfig.node.json      // vite.config.ts, vitest.config.ts
 ├── vite.config.ts          // aliases from tsconfig (resolve.tsconfigPaths)
-├── vitest.config.ts        // runs experiments/**/*.test.ts in Node
+├── vitest.config.ts        // projects: unit (src) and experiments, both in Node
 ├── biome.json              // lint, format, layer boundaries
 ├── CLAUDE.md
 ├── README.md
@@ -415,20 +416,26 @@ kanban-yjs/
 │       └── styles/global.css
 │
 └── experiments/                     // depends only on @core and @shared
+    ├── config.ts                    // N, warm-up and timed runs
     ├── harness/
-    │   ├── createPair.ts            // two Y.Docs, same config, fixed clientIDs
-    │   ├── exchange.ts              // controlled update exchange
-    │   └── offline.ts               // delayed exchange for offline scenarios
+    │   ├── createPair.ts            // two stores, same config, fixed clientIDs, exchange()
+    │   ├── offline.ts               // work apart, then one merge
+    │   ├── workload.ts              // seeded random operations, log for loss checks
+    │   └── inspect.ts               // where a card is shown in a snapshot
     ├── scenarios/
     │   ├── text.test.ts             // E1, E2
     │   ├── order.test.ts            // E3, E4, E7
     │   ├── delete.test.ts           // E5, E6
     │   └── offline.test.ts          // E8
     ├── measures/
+    │   ├── build.ts                 // documents for the size metrics
     │   ├── size.test.ts
     │   ├── mergeTime.test.ts
     │   └── stats.ts                 // median, IQR
     ├── report/
+    │   ├── record.ts                // per-file result fragments
+    │   ├── globalSetup.ts           // merges fragments after the run
+    │   ├── env.ts                   // CPU, OS, Node, Yjs, commit
     │   ├── writeJson.ts
     │   └── writeMarkdown.ts
     └── results/                     // generated tables for the report
@@ -449,8 +456,7 @@ Each alias points directly to a layer's `index.ts`, so only the public API can b
   "@ui":            ["./src/ui/index.ts"],
   "@ui/*":          ["./src/ui/*"],          // internal: only for files inside src/ui
   "@features/*":    ["./src/features/*/index.ts"],
-  "@app/*":         ["./src/app/*"],
-  "@experiments/*": ["./experiments/*"]
+  "@app/*":         ["./src/app/*"]
 }
 ```
 
@@ -458,7 +464,7 @@ Each alias points directly to a layer's `index.ts`, so only the public API can b
 - Biome parses the Tailwind v4 directives in CSS (`css.parser.tailwindDirectives`).
 
 - Vite and Vitest resolve aliases from tsconfig natively (`resolve.tsconfigPaths: true`, Vite 8), so there is one source of truth and no plugin.
-- `experiments/` is in the `include` of `tsconfig.app.json`, so the aliases also resolve there.
+- `experiments/` has its own `tsconfig.experiments.json` (Node types, no DOM) with the `@shared` and `@core` aliases.
 - Biome enforces the boundaries with `style/noRestrictedImports`, configured per folder in `overrides`. Each "May not import" cell of §7.3 is one override block in `biome.json`.
 - Each block lists the forbidden aliases and packages, plus relative paths into forbidden layers (`**/core/**` and similar). This stops a relative import from bypassing the alias.
 

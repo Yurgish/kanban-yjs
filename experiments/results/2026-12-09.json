@@ -1,0 +1,881 @@
+{
+  "environment": {
+    "date": "2026-12-09T16:34:36.107Z",
+    "commit": "f40c6d4+dirty",
+    "cpu": "AMD Ryzen 5 7500F 6-Core Processor",
+    "cores": 12,
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "node": "v24.10.0",
+    "yjs": "13.6.33",
+    "sizes": [
+      100,
+      1000,
+      10000
+    ],
+    "warmupRuns": 3,
+    "timedRuns": 10,
+    "offlineOps": 200
+  },
+  "rows": [
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "default",
+      "n": 100,
+      "samples": [
+        0.4946999999999946,
+        0.45649999999997704,
+        0.5012999999999863,
+        0.5024999999999977,
+        0.5051999999999737,
+        0.49049999999999727,
+        0.4678000000000111,
+        0.414100000000019,
+        0.41210000000000946,
+        0.6262000000000114
+      ],
+      "updateBytes": 4818
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "default",
+      "n": 1000,
+      "samples": [
+        1.6470999999999663,
+        2.8958000000000084,
+        1.6367999999999938,
+        1.9827000000000226,
+        1.5235999999999876,
+        2.52800000000002,
+        1.425100000000043,
+        2.089400000000012,
+        3.1936000000000035,
+        2.5428999999999746
+      ],
+      "updateBytes": 53488
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "default",
+      "n": 10000,
+      "samples": [
+        36.2195999999999,
+        19.548699999999826,
+        35.01229999999987,
+        18.31760000000031,
+        32.01379999999972,
+        29.605000000000018,
+        31.066399999999703,
+        64.21820000000025,
+        34.49279999999999,
+        19.752199999999903
+      ],
+      "updateBytes": 570749
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "text=lww",
+      "n": 100,
+      "samples": [
+        0.08790000000044529,
+        0.08820000000014261,
+        0.08700000000044383,
+        0.08840000000054715,
+        0.13139999999930296,
+        10.234400000000278,
+        0.09369999999944412,
+        0.09130000000004657,
+        0.08939999999984138,
+        0.0875000000005457
+      ],
+      "updateBytes": 4425
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "text=lww",
+      "n": 1000,
+      "samples": [
+        1.296200000000681,
+        0.987699999999677,
+        0.9862000000002809,
+        0.9966000000003987,
+        0.982199999999466,
+        0.9737000000004628,
+        0.9794000000001688,
+        0.9906999999993786,
+        1.0196999999998297,
+        0.998000000000502
+      ],
+      "updateBytes": 50636
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "text=lww",
+      "n": 10000,
+      "samples": [
+        23.947900000000118,
+        21.456500000000233,
+        12.319900000000416,
+        14.98489999999947,
+        23.205200000000332,
+        22.941899999999805,
+        32.16110000000026,
+        22.03070000000025,
+        14.339899999999943,
+        25.440299999999297
+      ],
+      "updateBytes": 521597
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "order=yArray",
+      "n": 100,
+      "samples": [
+        0.1922999999997046,
+        0.1856999999999971,
+        0.14840000000003783,
+        0.13670000000001892,
+        0.1603000000004613,
+        0.13730000000032305,
+        0.1419000000005326,
+        0.27990000000045256,
+        0.2524999999995998,
+        0.23539999999957217
+      ],
+      "updateBytes": 3850
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "order=yArray",
+      "n": 1000,
+      "samples": [
+        1.353399999999965,
+        1.2968000000000757,
+        1.2551999999996042,
+        1.9367000000002008,
+        3.4717000000000553,
+        2.2169000000003507,
+        1.2623999999996158,
+        1.268000000000029,
+        1.3395000000000437,
+        1.2687999999998283
+      ],
+      "updateBytes": 42496
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "order=yArray",
+      "n": 10000,
+      "samples": [
+        54.70800000000054,
+        19.19510000000082,
+        19.062700000000405,
+        34.64969999999994,
+        18.933500000001004,
+        29.94680000000153,
+        30.48569999999927,
+        17.848699999998644,
+        31.60400000000118,
+        31.793400000000474
+      ],
+      "updateBytes": 462893
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "delete=hard",
+      "n": 100,
+      "samples": [
+        0.18460000000050059,
+        0.1738999999997759,
+        0.17379999999866413,
+        0.2011000000002241,
+        0.08799999999973807,
+        0.12179999999898428,
+        0.0838000000003376,
+        0.1348999999991065,
+        0.08300000000053842,
+        0.15209999999933643
+      ],
+      "updateBytes": 2591
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "delete=hard",
+      "n": 1000,
+      "samples": [
+        1.782099999998536,
+        1.7741000000005442,
+        1.286999999998443,
+        1.3395999999993364,
+        1.2119999999995343,
+        1.0006999999986874,
+        1.0072000000000116,
+        1.0151999999998225,
+        2.4919000000008964,
+        1.518899999999121
+      ],
+      "updateBytes": 36426
+    },
+    {
+      "kind": "time",
+      "metric": "merge",
+      "variant": "delete=hard",
+      "n": 10000,
+      "samples": [
+        22.52269999999953,
+        15.341300000000047,
+        15.32589999999982,
+        14.492899999999281,
+        77.47569999999905,
+        26.306800000000294,
+        26.323199999998906,
+        24.61160000000018,
+        25.331900000001042,
+        16.563500000000204
+      ],
+      "updateBytes": 397972
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "default",
+      "n": 100,
+      "bytes": 5978
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "default",
+      "n": 1000,
+      "bytes": 51998
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "default",
+      "n": 10000,
+      "bytes": 566515
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "default",
+      "n": 100,
+      "bytes": 13633,
+      "before": 12143
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "default",
+      "n": 1000,
+      "bytes": 138048,
+      "before": 123058
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "default",
+      "n": 10000,
+      "bytes": 1462888,
+      "before": 1304064
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "default",
+      "n": 100,
+      "bytes": 4977
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "default",
+      "n": 1000,
+      "bytes": 51287
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "default",
+      "n": 10000,
+      "bytes": 557279
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "text=lww",
+      "n": 100,
+      "bytes": 5643
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "text=lww",
+      "n": 1000,
+      "bytes": 48592
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "text=lww",
+      "n": 10000,
+      "bytes": 516718
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "text=lww",
+      "n": 100,
+      "bytes": 13383,
+      "before": 11903
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "text=lww",
+      "n": 1000,
+      "bytes": 135998,
+      "before": 121018
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "text=lww",
+      "n": 10000,
+      "bytes": 1424626,
+      "before": 1267375
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "text=lww",
+      "n": 100,
+      "bytes": 4599
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "text=lww",
+      "n": 1000,
+      "bytes": 48037
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "text=lww",
+      "n": 10000,
+      "bytes": 503892
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "order=yArray",
+      "n": 100,
+      "bytes": 4777
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "order=yArray",
+      "n": 1000,
+      "bytes": 41874
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "order=yArray",
+      "n": 10000,
+      "bytes": 460584
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "order=yArray",
+      "n": 100,
+      "bytes": 10454,
+      "before": 8965
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "order=yArray",
+      "n": 1000,
+      "bytes": 105856,
+      "before": 90867
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "order=yArray",
+      "n": 10000,
+      "bytes": 1139363,
+      "before": 980623
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "order=yArray",
+      "n": 100,
+      "bytes": 3897
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "order=yArray",
+      "n": 1000,
+      "bytes": 41112
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "order=yArray",
+      "n": 10000,
+      "bytes": 449182
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "delete=hard",
+      "n": 100,
+      "bytes": 4784
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "delete=hard",
+      "n": 1000,
+      "bytes": 36287
+    },
+    {
+      "kind": "size",
+      "metric": "document",
+      "variant": "delete=hard",
+      "n": 10000,
+      "bytes": 393701
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "delete=hard",
+      "n": 100,
+      "bytes": 1687,
+      "before": 12143
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "delete=hard",
+      "n": 1000,
+      "bytes": 16088,
+      "before": 123058
+    },
+    {
+      "kind": "size",
+      "metric": "tombstone",
+      "variant": "delete=hard",
+      "n": 10000,
+      "bytes": 169091,
+      "before": 1304064
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "delete=hard",
+      "n": 100,
+      "bytes": 2683
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "delete=hard",
+      "n": 1000,
+      "bytes": 35230
+    },
+    {
+      "kind": "size",
+      "metric": "offline",
+      "variant": "delete=hard",
+      "n": 10000,
+      "bytes": 390181
+    },
+    {
+      "kind": "scenario",
+      "id": "E5",
+      "title": "A deletes a card while B edits its text",
+      "variant": "default",
+      "outcome": {
+        "visibleAfterMerge": false,
+        "restorable": true,
+        "editOfBKept": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E6",
+      "title": "A deletes a column while B adds a card to it",
+      "variant": "default",
+      "outcome": {
+        "cardShownIn": "orphans",
+        "rescuedToColumn": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E5",
+      "title": "A deletes a card while B edits its text",
+      "variant": "text=lww",
+      "outcome": {
+        "visibleAfterMerge": false,
+        "restorable": true,
+        "editOfBKept": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E6",
+      "title": "A deletes a column while B adds a card to it",
+      "variant": "text=lww",
+      "outcome": {
+        "cardShownIn": "orphans",
+        "rescuedToColumn": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E5",
+      "title": "A deletes a card while B edits its text",
+      "variant": "order=yArray",
+      "outcome": {
+        "visibleAfterMerge": false,
+        "restorable": true,
+        "editOfBKept": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E6",
+      "title": "A deletes a column while B adds a card to it",
+      "variant": "order=yArray",
+      "outcome": {
+        "cardShownIn": "orphans",
+        "rescuedToColumn": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E5",
+      "title": "A deletes a card while B edits its text",
+      "variant": "delete=hard",
+      "outcome": {
+        "visibleAfterMerge": false,
+        "restorable": false,
+        "editOfBKept": false
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E6",
+      "title": "A deletes a column while B adds a card to it",
+      "variant": "delete=hard",
+      "outcome": {
+        "cardShownIn": "orphans",
+        "rescuedToColumn": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E8",
+      "title": "A and B each make 200 changes offline, then merge",
+      "variant": "default",
+      "outcome": {
+        "converged": true,
+        "cards": 120,
+        "missingCards": 0,
+        "orphans": 0,
+        "textEdits": 129,
+        "lostTextEdits": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E8",
+      "title": "A and B each make 200 changes offline, then merge",
+      "variant": "text=lww",
+      "outcome": {
+        "converged": true,
+        "cards": 120,
+        "missingCards": 0,
+        "orphans": 0,
+        "textEdits": 129,
+        "lostTextEdits": 12,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E8",
+      "title": "A and B each make 200 changes offline, then merge",
+      "variant": "order=yArray",
+      "outcome": {
+        "converged": true,
+        "cards": 120,
+        "missingCards": 0,
+        "orphans": 0,
+        "textEdits": 129,
+        "lostTextEdits": 0,
+        "duplicates": 4
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E8",
+      "title": "A and B each make 200 changes offline, then merge",
+      "variant": "delete=hard",
+      "outcome": {
+        "converged": true,
+        "cards": 120,
+        "missingCards": 0,
+        "orphans": 0,
+        "textEdits": 129,
+        "lostTextEdits": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E3",
+      "title": "A and B move one card to different places",
+      "variant": "default",
+      "outcome": {
+        "winner": "B",
+        "column": "done",
+        "placedAsWinnerIntended": true,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E4",
+      "title": "A and B move different cards in one column, insert at one spot",
+      "variant": "default",
+      "outcome": {
+        "order": "R S P A-new B-new Q",
+        "bothInsertsKept": true,
+        "bothMovesKept": true,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E7",
+      "title": "A and B reorder columns and rename the same column",
+      "variant": "default",
+      "outcome": {
+        "order": "done in-progress todo",
+        "title": "Doing (B)",
+        "columnDuplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E3",
+      "title": "A and B move one card to different places",
+      "variant": "text=lww",
+      "outcome": {
+        "winner": "B",
+        "column": "done",
+        "placedAsWinnerIntended": true,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E4",
+      "title": "A and B move different cards in one column, insert at one spot",
+      "variant": "text=lww",
+      "outcome": {
+        "order": "R S P A-new B-new Q",
+        "bothInsertsKept": true,
+        "bothMovesKept": true,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E7",
+      "title": "A and B reorder columns and rename the same column",
+      "variant": "text=lww",
+      "outcome": {
+        "order": "done in-progress todo",
+        "title": "Doing (B)",
+        "columnDuplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E3",
+      "title": "A and B move one card to different places",
+      "variant": "order=yArray",
+      "outcome": {
+        "winner": "A",
+        "column": "in-progress",
+        "placedAsWinnerIntended": true,
+        "duplicates": 1
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E4",
+      "title": "A and B move different cards in one column, insert at one spot",
+      "variant": "order=yArray",
+      "outcome": {
+        "order": "S R P A-new B-new Q",
+        "bothInsertsKept": true,
+        "bothMovesKept": true,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E7",
+      "title": "A and B reorder columns and rename the same column",
+      "variant": "order=yArray",
+      "outcome": {
+        "order": "done in-progress todo",
+        "title": "Doing (B)",
+        "columnDuplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E3",
+      "title": "A and B move one card to different places",
+      "variant": "delete=hard",
+      "outcome": {
+        "winner": "B",
+        "column": "done",
+        "placedAsWinnerIntended": true,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E4",
+      "title": "A and B move different cards in one column, insert at one spot",
+      "variant": "delete=hard",
+      "outcome": {
+        "order": "R S P A-new B-new Q",
+        "bothInsertsKept": true,
+        "bothMovesKept": true,
+        "duplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E7",
+      "title": "A and B reorder columns and rename the same column",
+      "variant": "delete=hard",
+      "outcome": {
+        "order": "done in-progress todo",
+        "title": "Doing (B)",
+        "columnDuplicates": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E1",
+      "title": "A and B edit different places of one text",
+      "variant": "default",
+      "outcome": {
+        "result": "Hello big world!",
+        "editA": true,
+        "editB": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E2",
+      "title": "A and B edit the same place of one text",
+      "variant": "default",
+      "outcome": {
+        "result": "Hello Ann Bob",
+        "charsLost": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E1",
+      "title": "A and B edit different places of one text",
+      "variant": "text=lww",
+      "outcome": {
+        "result": "Hello world!",
+        "editA": false,
+        "editB": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E2",
+      "title": "A and B edit the same place of one text",
+      "variant": "text=lww",
+      "outcome": {
+        "result": "Hello Bob",
+        "charsLost": 4
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E1",
+      "title": "A and B edit different places of one text",
+      "variant": "order=yArray",
+      "outcome": {
+        "result": "Hello big world!",
+        "editA": true,
+        "editB": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E2",
+      "title": "A and B edit the same place of one text",
+      "variant": "order=yArray",
+      "outcome": {
+        "result": "Hello Ann Bob",
+        "charsLost": 0
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E1",
+      "title": "A and B edit different places of one text",
+      "variant": "delete=hard",
+      "outcome": {
+        "result": "Hello big world!",
+        "editA": true,
+        "editB": true
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "E2",
+      "title": "A and B edit the same place of one text",
+      "variant": "delete=hard",
+      "outcome": {
+        "result": "Hello Ann Bob",
+        "charsLost": 0
+      }
+    }
+  ]
+}

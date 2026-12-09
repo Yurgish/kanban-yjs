@@ -2,7 +2,8 @@
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.experiments.json" }
   ],
   // Read only by the shadcn CLI to place components in src/ui.
   // The real aliases live in tsconfig.app.json.

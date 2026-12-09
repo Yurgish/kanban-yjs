@@ -7,12 +7,12 @@ Local-first kanban board on Yjs, used as a test bench for comparing CRDT data st
 - `npm run dev`: Vite app
 - `npm run server`: y-websocket relay on `localhost:1234`
 - `npm run dev:all`: relay and Vite together, output prefixed `[server]` / `[vite]` (`scripts/dev-all.mjs`, no extra dependency)
-- `npm run test`: all Vitest tests: unit tests next to the code (`src/**/*.test.ts`) and experiments
-- `npm run experiments`: experiments only (`experiments/**/*.test.ts`, Node, no browser or server)
+- `npm run test`: unit tests next to the code (`src/**/*.test.ts`, Vitest project `unit`); fast, writes nothing
+- `npm run experiments`: scenarios E1–E8 and measurements (`experiments/**/*.test.ts`, Vitest project `experiments`, Node, no browser or server, about a minute); writes `experiments/results/<date>.json` and `.md`
 - `npm run typecheck`: `tsc -b`
 - `npm run lint` / `npm run lint:fix`: Biome (lint, format, import order, layer boundaries)
 
-A task is done only when `npm run lint`, `npm run typecheck` and `npm run test` all pass.
+A task is done only when `npm run lint`, `npm run typecheck` and `npm run test` all pass, plus `npm run experiments` when `src/core`, `src/shared` or `experiments` changed.
 
 Manual sync checks need `npm run server` next to `npm run dev`, and two different browsers or profiles (e.g. a normal and a private window): tabs of one browser share IndexedDB and the user profile in localStorage. The relay URL comes from `VITE_SYNC_URL` (default `ws://localhost:1234`).
 

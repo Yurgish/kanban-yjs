@@ -17,7 +17,7 @@ import type { OrderStrategy } from "./types.ts";
 export const fractionalStrategy: OrderStrategy = {
   placeColumn(doc, id, beforeId) {
     const columns = getColumns(doc);
-    const siblings = sortEntries(columns).filter((item) => item.id !== id);
+    const siblings = sortEntries(columns, (item) => item.id !== id);
     columns.get(id)?.set(COLUMN.position, keyBefore(siblings, beforeId));
   },
 
@@ -25,7 +25,8 @@ export const fractionalStrategy: OrderStrategy = {
   // transaction, so a peer never sees one field without the other (E3).
   placeCard(doc, id, { columnId, beforeId }) {
     const cards = getCards(doc);
-    const siblings = sortEntries(cards).filter(
+    const siblings = sortEntries(
+      cards,
       (item) => item.id !== id && item.columnId === columnId,
     );
     const entry = cards.get(id);
@@ -63,14 +64,19 @@ interface Positioned {
  * Keys compare by code unit (`<`), never `localeCompare`: that is the order
  * fractional-indexing generates keys in.
  */
-function sortEntries(map: EntryMap): Positioned[] {
+function sortEntries(
+  map: EntryMap,
+  keep: (item: Positioned) => boolean = () => true,
+): Positioned[] {
   const items: Positioned[] = [];
   for (const [id, entry] of map.entries()) {
-    items.push({
+    const item = {
       id,
       position: readString(entry, CARD.position),
       columnId: readString(entry, CARD.columnId),
-    });
+    };
+    // Filter before sorting: a move sorts only its column, not the board.
+    if (keep(item)) items.push(item);
   }
   return items.sort(comparePositioned);
 }

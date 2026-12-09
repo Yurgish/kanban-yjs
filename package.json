@@ -11,8 +11,8 @@
     "typecheck": "tsc -b",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "test": "vitest run",
-    "experiments": "vitest run experiments --passWithNoTests",
+    "test": "vitest run --project unit",
+    "experiments": "vitest run --project experiments",
     "preview": "vite preview"
   },
   "dependencies": {
