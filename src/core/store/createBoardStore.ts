@@ -12,6 +12,7 @@ import type { BoardStore } from "./BoardStore.ts";
 import * as cards from "./cardOps.ts";
 import * as columns from "./columnOps.ts";
 import type { OpsContext } from "./context.ts";
+import * as members from "./memberOps.ts";
 
 export interface BoardStoreOptions {
   readonly userId: string;
@@ -48,6 +49,7 @@ export function createBoardStore(
     doc,
     config,
     seedDefaultColumns: () => columns.seedDefaultColumns(ctx),
+    join: (info) => members.join(ctx, info),
     createColumn: (title, beforeId) =>
       columns.createColumn(ctx, title, beforeId),
     renameColumn: (id, title) => columns.renameColumn(ctx, id, title),

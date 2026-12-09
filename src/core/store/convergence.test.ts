@@ -56,4 +56,27 @@ describe("convergence of two replicas", () => {
     );
     expect(holders).toHaveLength(1); // one winner, no duplicate
   });
+
+  it("does not bring back a deleted default column when a peer joins late", () => {
+    // The app seeds a board opened by link only after the first server sync,
+    // so the joining client already has the `seeded` flag (PRD §5.2).
+    const { a, b, exchange } = pair();
+    a.seedDefaultColumns();
+    a.deleteColumn(todo);
+    exchange();
+    b.seedDefaultColumns();
+    exchange();
+
+    expect(a.snapshot()).toEqual(b.snapshot());
+    expect(b.snapshot().columns.map((c) => c.id)).toEqual([inProgress, done]);
+  });
+
+  it("keeps both members, each written only by its owner", () => {
+    const { a, b, exchange } = pair();
+    a.join({ name: "Ann", color: "#e11d48" });
+    b.join({ name: "Bob", color: "#16a34a" });
+    exchange();
+    expect([...a.snapshot().members.keys()].sort()).toEqual(["A", "B"]);
+    expect(a.snapshot()).toEqual(b.snapshot());
+  });
 });

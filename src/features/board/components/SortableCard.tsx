@@ -3,6 +3,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
 import type { DragData } from "../dnd/useBoardDnd.ts";
+import { useReportActivity } from "../hooks/usePresence.ts";
 import { CardView } from "./CardView.tsx";
 
 /**
@@ -12,6 +13,7 @@ import { CardView } from "./CardView.tsx";
  */
 export function SortableCard({ card }: { card: Card }) {
   const [editing, setEditing] = useState(false);
+  const report = useReportActivity();
   const data: DragData = { kind: "card", id: card.id };
   const {
     attributes,
@@ -26,7 +28,10 @@ export function SortableCard({ card }: { card: Card }) {
     <CardView
       ref={setNodeRef}
       card={card}
-      onEditingChange={setEditing}
+      onEditingChange={(next) => {
+        setEditing(next);
+        report(next ? { kind: "editing", itemId: card.id } : null);
+      }}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       // The original stays in the list as a faded placeholder.
       className={isDragging ? "opacity-40" : "cursor-grab"}

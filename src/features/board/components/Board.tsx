@@ -11,6 +11,7 @@ import { useMemo } from "react";
 import { useBoardStore } from "../context.ts";
 import { useBoardDnd } from "../dnd/useBoardDnd.ts";
 import { useBoard } from "../hooks/useBoard.ts";
+import { useReportActivity } from "../hooks/usePresence.ts";
 import { CardView } from "./CardView.tsx";
 import { ColumnFrame, SortableColumn } from "./SortableColumn.tsx";
 
@@ -21,7 +22,12 @@ import { ColumnFrame, SortableColumn } from "./SortableColumn.tsx";
 export function Board() {
   const store = useBoardStore();
   const snapshot = useBoard();
-  const { draft, active, dndContextProps } = useBoardDnd(store, snapshot);
+  const report = useReportActivity();
+  const { draft, active, dndContextProps } = useBoardDnd(
+    store,
+    snapshot,
+    report,
+  );
 
   const cardsById = useMemo(() => {
     const map = new Map<CardId, Card>();

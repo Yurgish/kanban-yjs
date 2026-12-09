@@ -17,3 +17,9 @@ export {
   type IdGenerator,
   sequentialIds,
 } from "./ids.ts";
+export {
+  type Activity,
+  isPresenceState,
+  type PresenceState,
+  type UserProfile,
+} from "./presence.ts";

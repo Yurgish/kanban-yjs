@@ -6,6 +6,8 @@ export type {
   CardTarget,
   CardView,
   ColumnView,
+  Member,
+  MemberInfo,
   TextField,
 } from "./model/index.ts";
 export {

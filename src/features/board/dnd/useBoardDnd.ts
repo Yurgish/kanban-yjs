@@ -11,7 +11,7 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import type { CardId, ColumnId } from "@shared";
+import type { Activity, CardId, ColumnId } from "@shared";
 import { useRef, useState } from "react";
 import {
   cardTargetFromDraft,
@@ -46,8 +46,13 @@ const collisionDetection: CollisionDetection = (args) => {
 /**
  * Connects dnd-kit to the board. While dragging, only a local draft changes;
  * the document is written once, on drop. Cancelling drops the draft.
+ * `report` tells peers what is being dragged (awareness, not the document).
  */
-export function useBoardDnd(store: BoardStore, snapshot: BoardSnapshot) {
+export function useBoardDnd(
+  store: BoardStore,
+  snapshot: BoardSnapshot,
+  report: (activity: Activity) => void,
+) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [active, setActive] = useState<DragData | null>(null);
   // Handlers read the latest draft synchronously; state alone could be stale.
@@ -63,6 +68,7 @@ export function useBoardDnd(store: BoardStore, snapshot: BoardSnapshot) {
     startRef.current = null;
     updateDraft(null);
     setActive(null);
+    report(null);
   };
 
   const sensors = useSensors(
@@ -78,7 +84,9 @@ export function useBoardDnd(store: BoardStore, snapshot: BoardSnapshot) {
     const start = draftFromSnapshot(snapshot);
     startRef.current = start;
     updateDraft(start);
-    setActive(dataOf(item));
+    const data = dataOf(item);
+    setActive(data);
+    if (data) report({ kind: "dragging", itemId: data.id });
   };
 
   const onDragOver = ({ active: item, over }: DragOverEvent) => {

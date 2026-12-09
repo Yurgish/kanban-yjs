@@ -22,11 +22,23 @@ export interface ColumnView {
   readonly cards: readonly CardView[];
 }
 
+/** Someone who opened the board. `lastEditedBy` points here by `id`. */
+export interface Member {
+  readonly id: string;
+  readonly name: string;
+  readonly color: string;
+}
+
+/** What a client writes about itself when it opens a board. */
+export type MemberInfo = Pick<Member, "name" | "color">;
+
 export interface BoardSnapshot {
   /** Live columns, in board order, each with its live cards in order. */
   readonly columns: readonly ColumnView[];
   /** Live cards whose column is missing or deleted (PRD §4.5, FR-9). */
   readonly orphans: readonly CardView[];
+  /** Everyone who ever joined, online or not (who is online comes from presence). */
+  readonly members: ReadonlyMap<string, Member>;
   readonly stats: {
     /** Card ids seen more than once in the order structure (order=yArray, E3). */
     readonly duplicates: number;

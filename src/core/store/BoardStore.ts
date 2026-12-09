@@ -1,6 +1,6 @@
 import type { CardId, ColumnId, StrategyConfig } from "@shared";
 import type * as Y from "yjs";
-import type { BoardSnapshot, CardTarget } from "../model/index.ts";
+import type { BoardSnapshot, CardTarget, MemberInfo } from "../model/index.ts";
 
 /**
  * Every board operation the UI and the experiments may perform (PRD §4).
@@ -15,6 +15,8 @@ export interface BoardStore {
 
   /** Creates To Do / In Progress / Done once per board. Safe to call again. */
   seedDefaultColumns(): void;
+  /** Adds or updates this user in the member list. No write if unchanged. */
+  join(info: MemberInfo): void;
 
   createColumn(title: string, beforeId?: ColumnId | null): ColumnId;
   renameColumn(id: ColumnId, title: string): void;

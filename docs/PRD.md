@@ -61,6 +61,10 @@ The primary copy of the data (a `Y.Doc`) lives in each user's browser and is per
 
 **Access.** A board opens at `/board/<random-id>`. Anyone with the link joins. Real authentication can be added later if needed.
 
+**Room and storage key.** The relay room and the IndexedDB database are named `kanban-yjs/<boardId>/<text>-<order>-<delete>`. The strategy variants are part of the key: clients running different variants on one document would corrupt each other's data, so the same link with another `?order=` opens a separate document.
+
+**Seeding the default columns.** A board created by this page load (the user opened `/`) is seeded right after IndexedDB has loaded, offline too. A board opened by link is seeded only after the first sync with the relay, when the creator's `seeded` flag has arrived and seeding does nothing. Seeding earlier would create a concurrent entry under a fixed column id and could revive a column the creator deleted.
+
 ---
 
 ## 3. Stack
@@ -92,6 +96,8 @@ Every dependency is pinned to an exact version (`.npmrc`: `save-exact=true`). Ru
 
 Separate time is reserved for this.
 
+**Presence vs Yjs.** Who is online and what they are doing (editing or dragging an item) travels through Yjs awareness, a separate channel that is never stored or merged. Publishing "is dragging card X" during a drag therefore does not break the write-on-drop rule.
+
 ---
 
 ## 4. Data model and variants for comparison
@@ -118,8 +124,10 @@ The UI and the tests work only with this interface. Each variant is implemented 
 
 ```
 Y.Doc
+├── meta:    Y.Map                    // seeded flag
 ├── columns: Y.Map<columnId, Y.Map>   // title, position, deleted
-└── cards:   Y.Map<cardId,   Y.Map>   // see table below
+├── cards:   Y.Map<cardId,   Y.Map>   // see table below
+└── members: Y.Map<userId,   Y.Map>   // name, color: everyone who opened the board
 ```
 
 | Card field     | Type                                | Purpose                                                        |
@@ -132,6 +140,8 @@ Y.Doc
 | `lastEditedBy` | string                              | For notices like "card changed by B"                           |
 
 A column has `title` (string, LWW), `position` (order A) and `deleted` (delete A). On the first open of a board, the columns To Do, In Progress and Done are created. After that the user manages them.
+
+`members` lets peers show a name and color for `lastEditedBy` and list users who are offline (awareness knows only who is online now). Each client writes only its own key, and only when its name or color changed, so opening a board does not grow the document. The experiments do not write members.
 
 All key names and the shape of the document are defined in one place: `src/core/doc/schema.ts`.
 
@@ -195,12 +205,12 @@ Priorities: **P0** must have, **P1** should have, **P2** if time allows.
 
 ### 5.2 Local-first and sync
 
-| ID    | Requirement                                                                  | Priority |
-| ----- | ---------------------------------------------------------------------------- | -------- |
-| FR-11 | Persist to IndexedDB; after a reload without network the data is still there | P0       |
-| FR-12 | Sync between clients through the y-websocket relay; board at `/board/<id>`   | P0       |
-| FR-13 | Offline/Online toggle in each window and a connection status indicator       | P0       |
-| FR-14 | User name and color, list of present users (awareness)                       | P1       |
+| ID    | Requirement                                                                                                                                   | Priority |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| FR-11 | Persist to IndexedDB; after a reload without network the data is still there                                                                  | P0       |
+| FR-12 | Sync between clients through the y-websocket relay; board at `/board/<id>`                                                                    | P0       |
+| FR-13 | Offline/Online toggle in each window and a connection status indicator                                                                        | P0       |
+| FR-14 | Random user name and color; members list with online/offline state; highlight of what peers are editing or dragging; last editor on each card | P1       |
 
 ### 5.3 Experiment bench
 
@@ -370,11 +380,11 @@ kanban-yjs/
 │   │   ├── persistence.ts           // y-indexeddb
 │   │   ├── transport.ts             // y-websocket: connect/disconnect
 │   │   ├── presence.ts              // awareness
-│   │   ├── connectionState.ts       // online/offline/syncing
+│   │   ├── connectionState.ts       // offline/connecting/syncing/online
 │   │   └── index.ts
 │   │
 │   ├── ui/                          // L2: domain-free components (shadcn/ui)
-│   │   ├── Button.tsx, Menu.tsx, Toast.tsx, Avatar.tsx
+│   │   ├── components/              // button, input, textarea, avatar (shadcn + own)
 │   │   └── index.ts
 │   │
 │   ├── features/                    // L3
@@ -382,17 +392,19 @@ kanban-yjs/
 │   │   │   ├── components/          // Board, SortableColumn, SortableCard, DragPreview, ColumnMenu
 │   │   │   ├── dnd/                 // drag handlers; pass neighbour ids to the store
 │   │   │   ├── motion/              // shared animation settings
-│   │   │   ├── hooks/               // useBoard: React subscription to the store
-│   │   │   ├── context.ts           // BoardContext (value provided by app)
+│   │   │   ├── hooks/               // useBoard (store subscription), usePresence (peer activity)
+│   │   │   ├── context.ts           // BoardContext, BoardPresenceContext (values provided by app)
 │   │   │   └── index.ts
 │   │   ├── card-editor/             // CardEditor, useCardText
-│   │   ├── presence/                // PresenceList, usePresence
+│   │   ├── presence/                // PresenceList, usePeers
 │   │   └── connection/              // ConnectionToggle, useConnection
 │   │
 │   └── app/                         // L4: composition
 │       ├── main.tsx
 │       ├── App.tsx
-│       ├── routes.tsx               // /board/:id
+│       ├── routes.ts                // /board/:id (no router), storage key
+│       ├── identity.ts              // user id, random name and color (localStorage)
+│       ├── env.d.ts                 // VITE_SYNC_URL
 │       ├── providers/BoardProvider.tsx  // composition root: doc → store → sync → contexts
 │       └── styles/global.css
 │
@@ -527,8 +539,8 @@ Known limitations of this approach:
 | --------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | 1. Skeleton     | Vite, React, TypeScript, Yjs, `BoardStore` interface, default variants (core, unit tests)    | Core works in tests                         |
 | 1b. Board UI    | Tailwind + shadcn/ui, column management, drag and drop for cards and columns (no animations) | Board works in one client; FR-1…FR-7, FR-10 |
-| 2. Local-first  | IndexedDB, y-websocket, Offline/Online, board by link                                        | FR-11…FR-13                                 |
-| 3. Interaction  | Motion animations, live text co-editing (card editor), "No column" drag and drop, awareness  | FR-8, FR-9, FR-14                           |
+| 2. Local-first  | IndexedDB, y-websocket, Offline/Online, board by link, presence (awareness, members)         | FR-11…FR-14                                 |
+| 3. Interaction  | Motion animations, live text co-editing (card editor), "No column" drag and drop             | FR-8, FR-9                                  |
 | 4. Variants     | Second implementations of `text`, `order`, `delete`                                          | FR-15                                       |
 | 5. Experiments  | E1–E8, size and time measurements, table export                                              | FR-16…FR-18                                 |
 | 6. Report       | Screenshots, code excerpts, tables, conference abstract                                      | Report chapters 2–4 and appendices          |

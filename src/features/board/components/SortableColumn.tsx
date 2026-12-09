@@ -7,11 +7,13 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Button, cn } from "@ui";
 import { GripVertical, Trash2 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useBoardStore } from "../context.ts";
 import type { DragData } from "../dnd/useBoardDnd.ts";
+import { useRemoteActivity, useReportActivity } from "../hooks/usePresence.ts";
 import { AddCardForm } from "./AddCardForm.tsx";
 import { EditableText } from "./EditableText.tsx";
+import { ActivityLabel, activityOutline } from "./RemoteActivity.tsx";
 import { SortableCard } from "./SortableCard.tsx";
 
 interface ColumnFrameProps {
@@ -19,6 +21,9 @@ interface ColumnFrameProps {
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  style?: CSSProperties;
+  /** Extra content positioned against the frame (e.g. an activity label). */
+  overlay?: ReactNode;
 }
 
 /** The look of a column, shared by the sortable column and the drag overlay. */
@@ -27,14 +32,18 @@ export function ColumnFrame({
   actions,
   children,
   className,
+  style,
+  overlay,
 }: ColumnFrameProps) {
   return (
     <section
+      style={style}
       className={cn(
-        "flex w-72 shrink-0 flex-col gap-2 rounded-xl bg-muted p-2",
+        "relative flex w-72 shrink-0 flex-col gap-2 rounded-xl bg-muted p-2",
         className,
       )}
     >
+      {overlay}
       <header className="flex items-center gap-1">
         {title}
         {actions}
@@ -56,6 +65,8 @@ export function SortableColumn({
   cards: readonly Card[];
 }) {
   const store = useBoardStore();
+  const report = useReportActivity();
+  const remote = useRemoteActivity(column.id);
   const data: DragData = { kind: "column", id: column.id };
   const {
     attributes,
@@ -74,6 +85,8 @@ export function SortableColumn({
       className={cn("flex", isDragging && "opacity-40")}
     >
       <ColumnFrame
+        style={activityOutline(remote)}
+        overlay={<ActivityLabel activities={remote} />}
         title={
           <>
             <Button
@@ -91,6 +104,9 @@ export function SortableColumn({
               value={column.title}
               label="column title"
               onCommit={(title) => store.renameColumn(column.id, title)}
+              onEditingChange={(editing) =>
+                report(editing ? { kind: "editing", itemId: column.id } : null)
+              }
               className="flex-1 font-semibold"
             />
           </>

@@ -1,2 +1,3 @@
 export { Board } from "./components/Board.tsx";
-export { BoardContext } from "./context.ts";
+export { BoardContext, BoardPresenceContext } from "./context.ts";
+export { useBoard } from "./hooks/useBoard.ts";

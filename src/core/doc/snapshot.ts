@@ -1,8 +1,21 @@
 import type { CardId, ColumnId } from "@shared";
 import type * as Y from "yjs";
-import type { BoardSnapshot, CardView, ColumnView } from "../model/index.ts";
+import type {
+  BoardSnapshot,
+  CardView,
+  ColumnView,
+  Member,
+} from "../model/index.ts";
 import type { Strategies } from "../strategies/index.ts";
-import { CARD, COLUMN, getCards, getColumns, readString } from "./schema.ts";
+import {
+  CARD,
+  COLUMN,
+  getCards,
+  getColumns,
+  getMembers,
+  MEMBER,
+  readString,
+} from "./schema.ts";
 
 /**
  * Reads the document into a plain BoardSnapshot:
@@ -48,5 +61,22 @@ export function buildSnapshot(
     if (!liveColumns.has(columnId)) orphans.push(...readCards(ids, null));
   }
 
-  return { columns, orphans, stats: { duplicates: layout.duplicates } };
+  return {
+    columns,
+    orphans,
+    members: readMembers(doc),
+    stats: { duplicates: layout.duplicates },
+  };
+}
+
+function readMembers(doc: Y.Doc): ReadonlyMap<string, Member> {
+  const members = new Map<string, Member>();
+  for (const [id, entry] of getMembers(doc)) {
+    members.set(id, {
+      id,
+      name: readString(entry, MEMBER.name) ?? id,
+      color: readString(entry, MEMBER.color) ?? "#737373",
+    });
+  }
+  return members;
 }

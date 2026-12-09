@@ -107,4 +107,22 @@ describe("BoardStore (default variants)", () => {
     expect(store.snapshot()).not.toBe(first);
     unsubscribe();
   });
+
+  it("records members and writes nothing when joining again unchanged", () => {
+    const store = setup();
+    store.join({ name: "Swift Otter", color: "#2563eb" });
+    expect(store.snapshot().members.get("alice")).toEqual({
+      id: "alice",
+      name: "Swift Otter",
+      color: "#2563eb",
+    });
+
+    let updates = 0;
+    store.doc.on("update", () => updates++);
+    store.join({ name: "Swift Otter", color: "#2563eb" });
+    expect(updates).toBe(0);
+    store.join({ name: "Calm Fox", color: "#2563eb" });
+    expect(updates).toBe(1);
+    expect(store.snapshot().members.get("alice")?.name).toBe("Calm Fox");
+  });
 });
