@@ -47,7 +47,7 @@ export const fractionalStrategy: OrderStrategy = {
       list.push(item.id as CardId);
       cardsByColumn.set(columnId, list);
     }
-    return { columns, cardsByColumn, duplicates: 0 };
+    return { columns, cardsByColumn, duplicates: 0, columnDuplicates: 0 };
   },
 };
 

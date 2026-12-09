@@ -1,12 +1,14 @@
-import { type CardId, sequentialIds } from "@shared";
+import { type CardId, type StrategyConfig, sequentialIds } from "@shared";
 import { describe, expect, it } from "vitest";
 import { createDoc, DEFAULT_COLUMNS } from "../doc/createDoc.ts";
 import type { BoardSnapshot } from "../model/index.ts";
+import { strategyVariants } from "../strategies/index.ts";
 import { createBoardStore } from "./createBoardStore.ts";
 
-function setup() {
+function setup(config: StrategyConfig) {
   const store = createBoardStore(createDoc(1), {
     userId: "alice",
+    config,
     createId: sequentialIds("x"),
   });
   store.seedDefaultColumns();
@@ -23,9 +25,9 @@ const titles = (snap: BoardSnapshot) =>
 
 const [todo, inProgress, done] = DEFAULT_COLUMNS.map((column) => column.id);
 
-describe("BoardStore (default variants)", () => {
+describe.each(strategyVariants)("BoardStore ($name)", ({ config }) => {
   it("seeds the default columns once", () => {
-    const store = setup();
+    const store = setup(config);
     store.seedDefaultColumns();
     expect(store.snapshot().columns.map((c) => c.title)).toEqual([
       "To Do",
@@ -35,14 +37,14 @@ describe("BoardStore (default variants)", () => {
   });
 
   it("does not re-seed after the user deleted every column", () => {
-    const store = setup();
+    const store = setup(config);
     for (const { id } of DEFAULT_COLUMNS) store.deleteColumn(id);
     store.seedDefaultColumns();
     expect(store.snapshot().columns).toEqual([]);
   });
 
   it("creates, edits, moves and deletes cards", () => {
-    const store = setup();
+    const store = setup(config);
     const a = store.createCard(todo, "A");
     const b = store.createCard(todo, "B");
     const c = store.createCard(todo, "C", a);
@@ -63,16 +65,17 @@ describe("BoardStore (default variants)", () => {
     });
   });
 
-  it("restores a soft-deleted card", () => {
-    const store = setup();
+  it("restores a deleted card only with soft delete", () => {
+    const store = setup(config);
     const a = store.createCard(todo, "A");
     store.deleteCard(a);
-    expect(store.restoreCard(a)).toBe(true);
-    expect(titles(store.snapshot())["To Do"]).toEqual(["A"]);
+    const soft = config.delete === "soft";
+    expect(store.restoreCard(a)).toBe(soft);
+    expect(titles(store.snapshot())["To Do"]).toEqual(soft ? ["A"] : []);
   });
 
   it("creates, renames, moves and deletes columns", () => {
-    const store = setup();
+    const store = setup(config);
     const review = store.createColumn("Review", done);
     store.renameColumn(inProgress, "Doing");
     store.moveColumn(todo, null);
@@ -89,14 +92,14 @@ describe("BoardStore (default variants)", () => {
   });
 
   it("ignores operations on ids that do not exist", () => {
-    const store = setup();
+    const store = setup(config);
     store.editTitle("missing" as CardId, "x");
     store.moveCard("missing" as CardId, { columnId: todo, beforeId: null });
     expect(titles(store.snapshot())["To Do"]).toEqual([]);
   });
 
   it("returns the same snapshot object until the document changes", () => {
-    const store = setup();
+    const store = setup(config);
     const first = store.snapshot();
     expect(store.snapshot()).toBe(first);
 
@@ -109,7 +112,7 @@ describe("BoardStore (default variants)", () => {
   });
 
   it("records members and writes nothing when joining again unchanged", () => {
-    const store = setup();
+    const store = setup(config);
     store.join({ name: "Swift Otter", color: "#2563eb" });
     expect(store.snapshot().members.get("alice")).toEqual({
       id: "alice",

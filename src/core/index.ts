@@ -16,4 +16,9 @@ export {
   createBoardStore,
   LOCAL_ORIGIN,
 } from "./store/index.ts";
-export { createStrategies, type Strategies } from "./strategies/index.ts";
+export {
+  createStrategies,
+  type Strategies,
+  type StrategyVariant,
+  strategyVariants,
+} from "./strategies/index.ts";

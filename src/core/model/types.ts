@@ -40,8 +40,10 @@ export interface BoardSnapshot {
   /** Everyone who ever joined, online or not (who is online comes from presence). */
   readonly members: ReadonlyMap<string, Member>;
   readonly stats: {
-    /** Card ids seen more than once in the order structure (order=yArray, E3). */
+    /** Extra copies of card ids in the order structure (order=yArray, E3). */
     readonly duplicates: number;
+    /** Extra copies of column ids in the order structure (order=yArray, E7). */
+    readonly columnDuplicates: number;
   };
 }
 

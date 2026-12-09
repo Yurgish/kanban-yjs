@@ -65,7 +65,10 @@ export function buildSnapshot(
     columns,
     orphans,
     members: readMembers(doc),
-    stats: { duplicates: layout.duplicates },
+    stats: {
+      duplicates: layout.duplicates,
+      columnDuplicates: layout.columnDuplicates,
+    },
   };
 }
 

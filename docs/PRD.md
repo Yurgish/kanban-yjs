@@ -98,7 +98,7 @@ Separate time is reserved for this.
 
 **Text editing vs Yjs.** The write-on-drop rule is about dragging. The card editor writes text on every keystroke so peers see it live; each write is only the changed range (`diffText`), so with `Y.Text` concurrent typing merges per character. A peer's change keeps the local caret next to the same characters (`mapSelection`), for both text variants.
 
-**Highlighting a peer's change (FR-8).** Every `BoardStore` transaction has the origin `LOCAL_ORIGIN`. `BoardStore.onRemoteChange` reports the cards changed by any other transaction, so the UI flashes a card in its last editor's colour. With order variant B a move changes `cardOrder`, not the card, so it is not highlighted.
+**Highlighting a peer's change (FR-8).** Every `BoardStore` transaction has the origin `LOCAL_ORIGIN`. `BoardStore.onRemoteChange` reports the cards changed by any other transaction, so the UI flashes a card in its last editor's colour. A move is highlighted in both order variants: besides the order (in order variant B, `cardOrder`) it writes the card's `lastEditedBy`.
 
 **Presence vs Yjs.** Who is online and what they are doing (editing or dragging an item) travels through Yjs awareness, a separate channel that is never stored or merged. Publishing "is dragging card X" during a drag therefore does not break the write-on-drop rule.
 

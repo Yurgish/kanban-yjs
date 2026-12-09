@@ -9,8 +9,8 @@ import { LOCAL_ORIGIN } from "./context.ts";
  * uses it to highlight a peer's edit or move (FR-8).
  *
  * A change anywhere inside a card entry (a field, or a Y.Text in it) is
- * traced up to the entry, whose key in `cards` is the card id. With order
- * variant B a move changes `cardOrder`, not the entry, so it is not reported.
+ * traced up to the entry, whose key in `cards` is the card id. A move is
+ * reported in both order variants: besides the order it writes `lastEditedBy`.
  */
 export function watchRemoteCardChanges(
   doc: Y.Doc,

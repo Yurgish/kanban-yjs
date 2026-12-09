@@ -9,8 +9,10 @@ import type { CardTarget } from "../../model/index.ts";
 export interface Layout {
   readonly columns: readonly ColumnId[];
   readonly cardsByColumn: ReadonlyMap<ColumnId, readonly CardId[]>;
-  /** Card ids found more than once (always 0 for fractional indexing). */
+  /** Extra copies of card ids (always 0 for fractional indexing). */
   readonly duplicates: number;
+  /** Extra copies of column ids (always 0 for fractional indexing). */
+  readonly columnDuplicates: number;
 }
 
 /**
