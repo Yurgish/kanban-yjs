@@ -26,3 +26,6 @@ dist-ssr
 
 # Experiment fragments (merged into results/<date>.* after a run)
 experiments/results/.parts/
+
+# Files prepared for the report chat (copies, regenerate when needed)
+report-context/
