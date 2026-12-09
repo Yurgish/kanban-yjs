@@ -7,4 +7,4 @@ Pure data layer: board model, Y.Doc schema, strategies and `BoardStore`. It runs
 - Order variant A: sort by `(position, id)`. Handle equal neighbour keys, because `generateKeyBetween(a, b)` throws when `a >= b` (PRD §4.2).
 - Order variant B: `columnOrder: Y.Array`, `cardOrder: Y.Map<columnId, Y.Array>`. The card has no `columnId`. `snapshot` dedupes deterministically and reports the duplicate count (PRD §4.3).
 - Deleting a column deletes its cards in the same transaction. Cards whose column is missing or deleted go to the "No column" bucket in `snapshot` (PRD §4.5).
-- Keep the files short, with comments that explain _why_. They are quoted in the thesis.
+- Keep the files short, with comments that explain _why_. They are quoted in the report.

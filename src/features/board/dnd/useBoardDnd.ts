@@ -5,6 +5,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
+  KeyboardCode,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -74,9 +75,15 @@ export function useBoardDnd(
   const sensors = useSensors(
     // 5px threshold: a click on a title edits it instead of starting a drag.
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    // Keyboard drag (Space, arrows, Space) is the accessible alternative (FR-10).
+    // Keyboard drag (Space, arrows, Space) is the accessible alternative
+    // (FR-10). Enter does not start a drag: it opens the card editor.
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: {
+        start: [KeyboardCode.Space],
+        cancel: [KeyboardCode.Esc],
+        end: [KeyboardCode.Space, KeyboardCode.Enter],
+      },
     }),
   );
 

@@ -1,6 +1,6 @@
 # PRD: Local-first Kanban prototype for comparing data structures in Yjs
 
-Version 0.3 · research internship, master's thesis "Data structures of local-first web applications for collaborative work".
+Version 0.3 · research practice on "Data structures of local-first web applications for collaborative work". Its results are later reused in the master's thesis on the same topic.
 
 Changes from 0.2:
 
@@ -16,7 +16,7 @@ Changes from 0.2:
 
 ## 1. Goal and scope
 
-**Goal.** Build a local-first kanban board on Yjs with full interaction: dragging cards and columns, animations, and column management. Use it as a test bench to compare ways of representing data in a CRDT. The results become chapter 4 of the report and the basis for a conference abstract and the thesis.
+**Goal.** Build a local-first kanban board on Yjs with full interaction: dragging cards and columns, animations, and column management. Use it as a test bench to compare ways of representing data in a CRDT. The results become chapter 4 of the research practice report and the basis for a conference abstract; the master's thesis later reuses them.
 
 **Context.** The prototype covers chapter 2 of the report (the individual assignment) and provides material for chapters 3 and 4. The research part follows from the decisions the app itself has to make. Its final scope is agreed with the supervisor.
 
@@ -95,6 +95,10 @@ Every dependency is pinned to an exact version (`.npmrc`: `save-exact=true`). Ru
 - Motion animates every other element (`layout`), and is disabled on the element being dragged.
 
 Separate time is reserved for this.
+
+**Text editing vs Yjs.** The write-on-drop rule is about dragging. The card editor writes text on every keystroke so peers see it live; each write is only the changed range (`diffText`), so with `Y.Text` concurrent typing merges per character. A peer's change keeps the local caret next to the same characters (`mapSelection`), for both text variants.
+
+**Highlighting a peer's change (FR-8).** Every `BoardStore` transaction has the origin `LOCAL_ORIGIN`. `BoardStore.onRemoteChange` reports the cards changed by any other transaction, so the UI flashes a card in its last editor's colour. With order variant B a move changes `cardOrder`, not the card, so it is not highlighted.
 
 **Presence vs Yjs.** Who is online and what they are doing (editing or dragging an item) travels through Yjs awareness, a separate channel that is never stored or merged. Publishing "is dragging card X" during a drag therefore does not break the write-on-drop rule.
 
@@ -190,18 +194,18 @@ Priorities: **P0** must have, **P1** should have, **P2** if time allows.
 
 ### 5.1 Board and interaction
 
-| ID    | Requirement                                                                                                    | Priority |
-| ----- | -------------------------------------------------------------------------------------------------------------- | -------- |
-| FR-1  | Board with columns; To Do, In Progress, Done are created on first open                                         | P0       |
-| FR-2  | Create a card with a title                                                                                     | P0       |
-| FR-3  | Edit title and description; two users can edit the same text concurrently                                      | P0       |
-| FR-4  | Drag cards between columns and within a column; write to the document on drop                                  | P0       |
-| FR-5  | Delete a card according to the `delete` parameter                                                              | P0       |
-| FR-6  | Add, rename and delete columns                                                                                 | P0       |
-| FR-7  | Drag columns to reorder them                                                                                   | P1       |
-| FR-8  | Motion animations: enter and exit, smooth moves of cards and columns, animation of changes made by other users | P1       |
-| FR-9  | Service column "No column" for cards that lost their column                                                    | P1       |
-| FR-10 | Keyboard alternative to dragging: dnd-kit `KeyboardSensor` (Space to lift, arrows to move, Space to drop)      | P2       |
+| ID    | Requirement                                                                                                                                         | Priority |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| FR-1  | Board with columns; To Do, In Progress, Done are created on first open                                                                              | P0       |
+| FR-2  | Create a card with a title                                                                                                                          | P0       |
+| FR-3  | Edit title and description in the card editor (click or Enter on a card), written on every keystroke; two users can edit the same text concurrently | P0       |
+| FR-4  | Drag cards between columns and within a column; write to the document on drop                                                                       | P0       |
+| FR-5  | Delete a card according to the `delete` parameter                                                                                                   | P0       |
+| FR-6  | Add, rename and delete columns                                                                                                                      | P0       |
+| FR-7  | Drag columns to reorder them                                                                                                                        | P1       |
+| FR-8  | Motion animations: enter and exit, smooth moves of cards and columns, animation of changes made by other users                                      | P1       |
+| FR-9  | Service column "No column" for cards that lost their column; its cards can be dragged into a real column                                            | P1       |
+| FR-10 | Keyboard alternative to dragging: dnd-kit `KeyboardSensor` (Space to lift, arrows to move, Space to drop)                                           | P2       |
 
 ### 5.2 Local-first and sync
 
@@ -352,6 +356,8 @@ kanban-yjs/
 │   │   │   ├── strategyConfig.ts    // { text, order, delete } type and defaults
 │   │   │   └── readConfig.ts        // read from env / launch parameters
 │   │   ├── ids.ts                   // id generation
+│   │   ├── presence.ts              // UserProfile, Activity, activityOn
+│   │   ├── text.ts                  // diffText, mapSelection (used by core and card-editor)
 │   │   └── index.ts
 │   │
 │   ├── core/                        // L1: data and logic, no React/DOM/network
@@ -391,11 +397,11 @@ kanban-yjs/
 │   │   ├── board/
 │   │   │   ├── components/          // Board, SortableColumn, SortableCard, DragPreview, ColumnMenu
 │   │   │   ├── dnd/                 // drag handlers; pass neighbour ids to the store
-│   │   │   ├── motion/              // shared animation settings
+│   │   │   ├── motion/              // transitions.ts: layout spring, enter/exit, flash
 │   │   │   ├── hooks/               // useBoard (store subscription), usePresence (peer activity)
 │   │   │   ├── context.ts           // BoardContext, BoardPresenceContext (values provided by app)
 │   │   │   └── index.ts
-│   │   ├── card-editor/             // CardEditor, useCardText
+│   │   ├── card-editor/             // CardEditorDialog, LiveTextField (caret kept via mapSelection)
 │   │   ├── presence/                // PresenceList, usePeers
 │   │   └── connection/              // ConnectionToggle, useConnection
 │   │

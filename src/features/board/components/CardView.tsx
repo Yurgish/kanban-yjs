@@ -1,27 +1,29 @@
 import type { CardView as Card } from "@core";
 import { Avatar, Button, cn } from "@ui";
 import { Trash2 } from "lucide-react";
+import { motion } from "motion/react";
 import type { ComponentProps } from "react";
 import { useBoardStore } from "../context.ts";
 import { useMember, useRemoteActivity } from "../hooks/usePresence.ts";
-import { EditableText } from "./EditableText.tsx";
+import { useRemoteChangeFlash } from "../hooks/useRemoteChangeFlash.ts";
+import { FLASH_SECONDS } from "../motion/transitions.ts";
 import { ActivityLabel, activityOutline } from "./RemoteActivity.tsx";
 
 interface CardViewProps extends ComponentProps<"div"> {
   card: Card;
-  /** Static copy for the drag overlay: no editing, no buttons. */
+  /** Static copy for the drag overlay: no buttons, no highlights. */
   preview?: boolean;
-  onEditingChange?: (editing: boolean) => void;
 }
 
 /**
- * The look of a card, shared by the sortable card and the drag overlay.
- * Shows who else is working on it and who changed it last.
+ * The look of a card, shared by the board and the drag overlay. Text is
+ * edited in the card editor (click the card); here it is only shown, with
+ * who is working on the card, who changed it last, and a flash when a peer
+ * changes it (FR-8).
  */
 export function CardView({
   card,
   preview = false,
-  onEditingChange,
   className,
   style,
   ...rest
@@ -29,7 +31,9 @@ export function CardView({
   const store = useBoardStore();
   const remote = useRemoteActivity(card.id);
   const lastEditor = useMember(card.lastEditedBy);
+  const flash = useRemoteChangeFlash(card.id);
   const showRemote = !preview && remote.length > 0;
+
   return (
     <div
       {...rest}
@@ -41,24 +45,41 @@ export function CardView({
       )}
     >
       {showRemote && <ActivityLabel activities={remote} />}
+      {!preview && flash > 0 && lastEditor && (
+        // A new key remounts the overlay, so every peer change replays it.
+        <motion.span
+          key={flash}
+          aria-hidden
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: FLASH_SECONDS, ease: "easeOut" }}
+          style={{
+            boxShadow: `0 0 0 2px ${lastEditor.color}`,
+            backgroundColor: `${lastEditor.color}1a`,
+          }}
+          className="pointer-events-none absolute inset-0 rounded-lg"
+        />
+      )}
+
       <div className="flex items-start gap-1">
-        {preview ? (
-          <p className="flex-1 px-1 font-medium">{card.title}</p>
-        ) : (
-          <EditableText
-            value={card.title}
-            label="card title"
-            onCommit={(title) => store.editTitle(card.id, title)}
-            onEditingChange={onEditingChange}
-            className="flex-1 font-medium"
-          />
-        )}
+        <p
+          className={cn(
+            "flex-1 px-1 font-medium break-words",
+            !card.title && "text-muted-foreground italic",
+          )}
+        >
+          {card.title || "Untitled"}
+        </p>
         {!preview && (
           <Button
             variant="ghost"
             size="icon"
             aria-label="Delete card"
-            onClick={() => store.deleteCard(card.id)}
+            onClick={(event) => {
+              event.stopPropagation(); // not a click that opens the card
+              store.deleteCard(card.id);
+            }}
+            onPointerDown={(event) => event.stopPropagation()}
             onKeyDown={(event) => event.stopPropagation()}
             className="size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
           >
@@ -66,23 +87,13 @@ export function CardView({
           </Button>
         )}
       </div>
-      {preview ? (
-        card.description && (
-          <p className="mt-1 px-1 text-muted-foreground">{card.description}</p>
-        )
-      ) : (
+
+      {(card.description || (!preview && lastEditor)) && (
         <div className="mt-1 flex items-end gap-1">
-          <EditableText
-            value={card.description}
-            label="card description"
-            placeholder="Add description…"
-            multiline
-            allowEmpty
-            onCommit={(text) => store.editDescription(card.id, text)}
-            onEditingChange={onEditingChange}
-            className="flex-1 text-muted-foreground"
-          />
-          {lastEditor && (
+          <p className="line-clamp-3 flex-1 px-1 whitespace-pre-wrap break-words text-muted-foreground">
+            {card.description}
+          </p>
+          {!preview && lastEditor && (
             <Avatar
               name={lastEditor.name}
               color={lastEditor.color}

@@ -1,9 +1,9 @@
+import type { ItemActivity } from "@shared";
 import type { CSSProperties } from "react";
-import type { RemoteActivity } from "../hooks/usePresence.ts";
 
 /** An outline in the color of the first peer working on the item. */
 export function activityOutline(
-  activities: readonly RemoteActivity[],
+  activities: readonly ItemActivity[],
 ): CSSProperties | undefined {
   const first = activities[0];
   if (!first) return undefined;
@@ -14,7 +14,7 @@ export function activityOutline(
 export function ActivityLabel({
   activities,
 }: {
-  activities: readonly RemoteActivity[];
+  activities: readonly ItemActivity[];
 }) {
   const first = activities[0];
   if (!first) return null;

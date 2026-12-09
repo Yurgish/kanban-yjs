@@ -1,9 +1,10 @@
-import type {
-  Activity,
-  CardId,
-  ColumnId,
-  PresenceState,
-  UserProfile,
+import {
+  type Activity,
+  activityOn,
+  type CardId,
+  type ColumnId,
+  type ItemActivity,
+  type PresenceState,
 } from "@shared";
 import type { Peer } from "@sync";
 import { useCallback, useContext, useMemo, useSyncExternalStore } from "react";
@@ -26,29 +27,16 @@ export function useReportActivity(): (activity: Activity) => void {
   );
 }
 
-export interface RemoteActivity {
-  readonly user: UserProfile;
-  readonly kind: NonNullable<Activity>["kind"];
-}
-
 /** Other users working on this card or column right now. */
 export function useRemoteActivity(
   itemId: CardId | ColumnId,
-): readonly RemoteActivity[] {
+): readonly ItemActivity[] {
   const presence = useContext(BoardPresenceContext);
   const peers = useSyncExternalStore(
     presence?.subscribe ?? noSubscribe,
     presence?.getSnapshot ?? noPeers,
   );
-  return useMemo(
-    () =>
-      peers.flatMap(({ state, isSelf }) =>
-        !isSelf && state.activity?.itemId === itemId
-          ? [{ user: state.user, kind: state.activity.kind }]
-          : [],
-      ),
-    [peers, itemId],
-  );
+  return useMemo(() => activityOn(peers, itemId), [peers, itemId]);
 }
 
 /** Name and color of a member by user id (e.g. a card's last editor). */

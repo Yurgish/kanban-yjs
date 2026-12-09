@@ -1,11 +1,12 @@
 # kanban-yjs
 
-Local-first kanban board on Yjs, used as a test bench for comparing CRDT data structures (master's thesis). Full spec: [docs/PRD.md](docs/PRD.md). Read the relevant PRD section before starting a stage.
+Local-first kanban board on Yjs, used as a test bench for comparing CRDT data structures (research practice; the master's thesis later reuses its results). Full spec: [docs/PRD.md](docs/PRD.md). Read the relevant PRD section before starting a stage.
 
 ## Commands
 
 - `npm run dev`: Vite app
 - `npm run server`: y-websocket relay on `localhost:1234`
+- `npm run dev:all`: relay and Vite together, output prefixed `[server]` / `[vite]` (`scripts/dev-all.mjs`, no extra dependency)
 - `npm run test`: all Vitest tests: unit tests next to the code (`src/**/*.test.ts`) and experiments
 - `npm run experiments`: experiments only (`experiments/**/*.test.ts`, Node, no browser or server)
 - `npm run typecheck`: `tsc -b`
@@ -36,7 +37,7 @@ Imports go **down only**: `app → features → ui | sync | core → shared`. `e
 
 ## Invariants
 
-- Write to the Y.Doc **only on drop**, never during a drag.
+- While dragging, write to the Y.Doc **only on drop**, never during the drag. Text in the card editor is the opposite: it is written on every keystroke (live co-editing), and `diffText` (in `@shared`) keeps each write to the changed range.
 - Fractional positions are computed **only** in `src/core/strategies/order`. The UI passes neighbour ids.
 - Each data-structure choice (`text`, `order`, `delete`) is a strategy: one interface, an A and a B implementation, one registry. Board ops never branch on the active variant.
 - Y.Doc key names live only in `src/core/doc/schema.ts`. `Card`, `Column` and `BoardSnapshot` live only in `src/core/model`.
@@ -47,6 +48,6 @@ Imports go **down only**: `app → features → ui | sync | core → shared`. `e
 ## Conventions
 
 - Code, comments, docs and commit messages are in **English**.
-- The data-layer code (`core`) is short and commented, because excerpts go into the thesis appendices.
+- The data-layer code (`core`) is short and commented, because excerpts go into the report appendices.
 - dnd-kit uses the classic API (`@dnd-kit/core` + `@dnd-kit/sortable`). The dragged item is a `DragOverlay`; Motion `layout` animates the other items only.
 - Check current docs (Context7) before using the dnd-kit, Motion, Yjs or Biome APIs.

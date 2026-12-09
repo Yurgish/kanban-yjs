@@ -79,4 +79,21 @@ describe("convergence of two replicas", () => {
     expect([...a.snapshot().members.keys()].sort()).toEqual(["A", "B"]);
     expect(a.snapshot()).toEqual(b.snapshot());
   });
+
+  it("reports the cards a peer changed, and not local changes", () => {
+    const { a, b, exchange } = pair();
+    a.seedDefaultColumns();
+    const one = a.createCard(todo, "One");
+    const two = a.createCard(todo, "Two");
+    exchange();
+
+    const seen: string[][] = [];
+    b.onRemoteChange((ids) => seen.push([...ids]));
+    b.editTitle(one, "local edit"); // own change: not reported
+    a.editDescription(two, "remote text"); // inside the card's Y.Text
+    a.moveCard(one, { columnId: done, beforeId: null });
+    exchange();
+
+    expect(seen.flat().sort()).toEqual([one, two].sort());
+  });
 });

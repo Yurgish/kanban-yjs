@@ -39,3 +39,24 @@ export function isPresenceState(value: unknown): value is PresenceState {
         "kind" in activity))
   );
 }
+
+/** Another user working on an item right now. */
+export interface ItemActivity {
+  readonly user: UserProfile;
+  readonly kind: NonNullable<Activity>["kind"];
+}
+
+/**
+ * Peers (never this client) whose activity targets `itemId`. Takes the
+ * presence snapshot shape, so the board and the card editor share it.
+ */
+export function activityOn(
+  peers: readonly { readonly state: PresenceState; readonly isSelf: boolean }[],
+  itemId: string,
+): ItemActivity[] {
+  return peers.flatMap(({ state, isSelf }) =>
+    !isSelf && state.activity?.itemId === itemId
+      ? [{ user: state.user, kind: state.activity.kind }]
+      : [],
+  );
+}

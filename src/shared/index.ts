@@ -19,7 +19,15 @@ export {
 } from "./ids.ts";
 export {
   type Activity,
+  activityOn,
+  type ItemActivity,
   isPresenceState,
   type PresenceState,
   type UserProfile,
 } from "./presence.ts";
+export {
+  diffText,
+  mapSelection,
+  type Selection,
+  type TextDiff,
+} from "./text.ts";

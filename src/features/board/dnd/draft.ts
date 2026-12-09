@@ -9,8 +9,15 @@ import type { CardId, ColumnId } from "@shared";
  */
 export interface Draft {
   readonly columns: readonly ColumnId[];
+  /** Cards per column, plus the `ORPHANS` bucket ("No column"). */
   readonly cards: ReadonlyMap<ColumnId, readonly CardId[]>;
 }
+
+/**
+ * The "No column" bucket in a draft (FR-9). Cards can be dragged out of it
+ * into a real column, never into it: it is not in `Draft.columns`.
+ */
+export const ORPHANS = "kanban-yjs/orphans" as ColumnId;
 
 /** What the pointer is over: another card, or a column (possibly empty). */
 export type DropTarget =
@@ -20,12 +27,12 @@ export type DropTarget =
 export function draftFromSnapshot(snapshot: BoardSnapshot): Draft {
   return {
     columns: snapshot.columns.map((column) => column.id),
-    cards: new Map(
-      snapshot.columns.map((column) => [
-        column.id,
-        column.cards.map((card) => card.id),
-      ]),
-    ),
+    cards: new Map([
+      ...snapshot.columns.map(
+        (column) => [column.id, column.cards.map((card) => card.id)] as const,
+      ),
+      [ORPHANS, snapshot.orphans.map((card) => card.id)],
+    ]),
   };
 }
 
@@ -50,7 +57,9 @@ export function moveInDraft(
 ): Draft {
   const from = columnOf(draft, cardId);
   const to = over.kind === "column" ? over.id : columnOf(draft, over.id);
-  if (from === null || to === null || from === to) return draft;
+  if (from === null || to === null || from === to || to === ORPHANS) {
+    return draft;
+  }
 
   const target = (draft.cards.get(to) ?? []).filter((id) => id !== cardId);
   const overIndex = over.kind === "card" ? target.indexOf(over.id) : -1;
@@ -88,7 +97,8 @@ export function cardTargetFromDraft(
   cardId: CardId,
 ): CardTarget | null {
   const columnId = columnOf(draft, cardId);
-  if (columnId === null) return null;
+  // Still in "No column": there is no real target, so nothing to write.
+  if (columnId === null || columnId === ORPHANS) return null;
   const ids = draft.cards.get(columnId) ?? [];
   return { columnId, beforeId: ids[ids.indexOf(cardId) + 1] ?? null };
 }

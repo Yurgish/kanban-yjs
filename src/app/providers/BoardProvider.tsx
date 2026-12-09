@@ -1,5 +1,6 @@
 import { type BoardStore, createBoardStore, createDoc } from "@core";
 import { BoardContext, BoardPresenceContext } from "@features/board";
+import { CardEditorContext, type CardEditorDeps } from "@features/card-editor";
 import { ConnectionContext } from "@features/connection";
 import { PresenceContext } from "@features/presence";
 import { isPresenceState, type PresenceState, type UserProfile } from "@shared";
@@ -21,6 +22,7 @@ interface Session {
   readonly store: BoardStore;
   readonly connection: Connection;
   readonly presence: Presence<PresenceState>;
+  readonly editor: CardEditorDeps;
 }
 
 interface BoardProviderProps {
@@ -77,7 +79,7 @@ export function BoardProvider({
       if (isNew) store.seedDefaultColumns();
       else cancelSeed = connection.onFirstSync(store.seedDefaultColumns);
       store.join({ name: profile.name, color: profile.color });
-      setSession({ store, connection, presence });
+      setSession({ store, connection, presence, editor: { store, presence } });
     });
 
     return () => {
@@ -105,7 +107,9 @@ export function BoardProvider({
       <ConnectionContext value={session.connection}>
         <PresenceContext value={session.presence}>
           <BoardPresenceContext value={session.presence}>
-            {children}
+            <CardEditorContext value={session.editor}>
+              {children}
+            </CardEditorContext>
           </BoardPresenceContext>
         </PresenceContext>
       </ConnectionContext>

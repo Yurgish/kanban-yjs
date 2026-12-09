@@ -12,6 +12,8 @@ import type { BoardSnapshot, CardTarget, MemberInfo } from "../model/index.ts";
 export interface BoardStore {
   readonly doc: Y.Doc;
   readonly config: StrategyConfig;
+  /** Written into `lastEditedBy`; lets the UI tell its own changes from a peer's. */
+  readonly userId: string;
 
   /** Creates To Do / In Progress / Done once per board. Safe to call again. */
   seedDefaultColumns(): void;
@@ -40,6 +42,11 @@ export interface BoardStore {
   snapshot(): BoardSnapshot;
   /** Called after every document change, local or remote. Returns unsubscribe. */
   subscribe(listener: () => void): () => void;
+  /**
+   * Called with the ids of cards a peer changed (any transaction not made
+   * through this store). Returns unsubscribe.
+   */
+  onRemoteChange(listener: (cardIds: ReadonlySet<CardId>) => void): () => void;
   /** Detaches from the document. */
   destroy(): void;
 }

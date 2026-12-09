@@ -3,5 +3,13 @@
 export { cn } from "cn";
 export { Avatar } from "./components/avatar.tsx";
 export { Button, buttonVariants } from "./components/button.tsx";
+export {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "./components/dialog.tsx";
 export { Input } from "./components/input.tsx";
 export { Textarea } from "./components/textarea.tsx";

@@ -6,6 +6,7 @@ import {
   type Draft,
   isSameTarget,
   moveInDraft,
+  ORPHANS,
   reorderInDraft,
 } from "./draft.ts";
 
@@ -80,6 +81,40 @@ describe("reorderInDraft + cardTargetFromDraft", () => {
         ),
       ),
     ).toBe(true);
+  });
+});
+
+describe("No column (orphans)", () => {
+  // Orphans x and y lost their column to a concurrent delete.
+  const withOrphans = (): Draft => ({
+    ...draft(),
+    cards: new Map([...draft().cards, [ORPHANS, [card("x"), card("y")]]]),
+  });
+
+  it("moves an orphan into a real column", () => {
+    const next = moveInDraft(withOrphans(), card("x"), {
+      kind: "card",
+      id: card("d"),
+    });
+    expect(layout(next)).toMatchObject({
+      doing: ["x", "d"],
+      [ORPHANS]: ["y"],
+    });
+    expect(cardTargetFromDraft(next, card("x"))).toEqual({
+      columnId: "doing",
+      beforeId: "d",
+    });
+  });
+
+  it("never moves a card into No column", () => {
+    const start = withOrphans();
+    expect(moveInDraft(start, card("a"), { kind: "card", id: card("x") })).toBe(
+      start,
+    );
+  });
+
+  it("has no target for an orphan that stayed, so nothing is written", () => {
+    expect(cardTargetFromDraft(withOrphans(), card("x"))).toBeNull();
   });
 });
 

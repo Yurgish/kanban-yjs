@@ -5,12 +5,15 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import type { CardId } from "@shared";
 import { Button, cn } from "@ui";
 import { GripVertical, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useBoardStore } from "../context.ts";
 import type { DragData } from "../dnd/useBoardDnd.ts";
 import { useRemoteActivity, useReportActivity } from "../hooks/usePresence.ts";
+import { PRESENCE } from "../motion/transitions.ts";
 import { AddCardForm } from "./AddCardForm.tsx";
 import { EditableText } from "./EditableText.tsx";
 import { ActivityLabel, activityOutline } from "./RemoteActivity.tsx";
@@ -60,9 +63,11 @@ export function ColumnFrame({
 export function SortableColumn({
   column,
   cards,
+  onOpenCard,
 }: {
   column: ColumnView;
   cards: readonly Card[];
+  onOpenCard: (id: CardId) => void;
 }) {
   const store = useBoardStore();
   const report = useReportActivity();
@@ -127,10 +132,21 @@ export function SortableColumn({
           items={cards.map((card) => card.id)}
           strategy={verticalListSortingStrategy}
         >
-          <div className="flex min-h-8 flex-col gap-2">
-            {cards.map((card) => (
-              <SortableCard key={card.id} card={card} />
-            ))}
+          <div className="relative flex min-h-8 flex-col gap-2">
+            {/* Motion animates this wrapper; dnd-kit transforms the card inside.
+                layoutId lets a card "travel" to another column after a peer's move. */}
+            <AnimatePresence initial={false} mode="popLayout">
+              {cards.map((card) => (
+                <motion.div
+                  key={card.id}
+                  layout="position"
+                  layoutId={card.id}
+                  {...PRESENCE}
+                >
+                  <SortableCard card={card} onOpen={onOpenCard} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         </SortableContext>
         <AddCardForm columnId={column.id} />

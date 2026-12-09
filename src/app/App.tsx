@@ -1,8 +1,11 @@
 import { Board, useBoard } from "@features/board";
+import { CardEditorDialog } from "@features/card-editor";
 import { ConnectionToggle } from "@features/connection";
 import { PresenceList } from "@features/presence";
-import type { UserProfile } from "@shared";
+import type { CardId, UserProfile } from "@shared";
 import { Plus } from "lucide-react";
+import { MotionConfig } from "motion/react";
+import { useCallback, useState } from "react";
 import { BoardProvider } from "./providers/BoardProvider.tsx";
 import type { BoardRoute } from "./routes.ts";
 
@@ -12,13 +15,20 @@ interface AppProps {
 }
 
 export function App({ route, profile }: AppProps) {
+  const [openCardId, setOpenCardId] = useState<CardId | null>(null);
+  const closeCard = useCallback(() => setOpenCardId(null), []);
   return (
-    <div className="flex h-dvh flex-col">
-      <BoardProvider key={route.boardId} route={route} profile={profile}>
-        <Header profile={profile} />
-        <Board />
-      </BoardProvider>
-    </div>
+    // "user": no movement for people who ask the OS to reduce motion.
+    <MotionConfig reducedMotion="user">
+      <div className="flex h-dvh flex-col">
+        <BoardProvider key={route.boardId} route={route} profile={profile}>
+          <Header profile={profile} />
+          {/* The board and the editor are separate features; the app joins them. */}
+          <Board onOpenCard={setOpenCardId} />
+          <CardEditorDialog cardId={openCardId} onClose={closeCard} />
+        </BoardProvider>
+      </div>
+    </MotionConfig>
   );
 }
 

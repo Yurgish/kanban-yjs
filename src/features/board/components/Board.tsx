@@ -1,25 +1,39 @@
-import type { CardView as Card, ColumnView } from "@core";
+import type { CardView as Card } from "@core";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import {
   horizontalListSortingStrategy,
   SortableContext,
 } from "@dnd-kit/sortable";
-import type { CardId } from "@shared";
+import type { CardId, ColumnId } from "@shared";
 import { Button } from "@ui";
 import { Plus } from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useMemo } from "react";
 import { useBoardStore } from "../context.ts";
+import { ORPHANS } from "../dnd/draft.ts";
 import { useBoardDnd } from "../dnd/useBoardDnd.ts";
 import { useBoard } from "../hooks/useBoard.ts";
 import { useReportActivity } from "../hooks/usePresence.ts";
+import { INSTANT, LAYOUT, PRESENCE } from "../motion/transitions.ts";
 import { CardView } from "./CardView.tsx";
+import { OrphanCard } from "./SortableCard.tsx";
 import { ColumnFrame, SortableColumn } from "./SortableColumn.tsx";
+
+interface BoardProps {
+  /** Opens the card editor; the app decides what that is. */
+  onOpenCard?: (id: CardId) => void;
+}
+
+const noop = () => {};
 
 /**
  * The board. While a drag is in progress it renders the local draft layout;
  * otherwise it renders the snapshot from the store.
+ *
+ * Motion animates layout changes (enter, exit, a peer's move). During this
+ * user's own drag dnd-kit owns the motion, so layout transitions are instant.
  */
-export function Board() {
+export function Board({ onOpenCard = noop }: BoardProps) {
   const store = useBoardStore();
   const snapshot = useBoard();
   const report = useReportActivity();
@@ -34,15 +48,17 @@ export function Board() {
     for (const column of snapshot.columns) {
       for (const card of column.cards) map.set(card.id, card);
     }
+    for (const card of snapshot.orphans) map.set(card.id, card);
     return map;
   }, [snapshot]);
 
-  const cardsOf = (column: ColumnView): readonly Card[] =>
+  const cardsIn = (columnId: ColumnId, fallback: readonly Card[]) =>
     draft
-      ? (draft.cards.get(column.id) ?? []).flatMap(
+      ? (draft.cards.get(columnId) ?? []).flatMap(
           (id) => cardsById.get(id) ?? [],
         )
-      : column.cards;
+      : fallback;
+  const orphans = cardsIn(ORPHANS, snapshot.orphans);
 
   const activeCard = active?.kind === "card" ? cardsById.get(active.id) : null;
   const activeColumn =
@@ -51,60 +67,66 @@ export function Board() {
       : null;
 
   return (
-    <DndContext {...dndContextProps}>
-      <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto p-4">
-        <SortableContext
-          items={snapshot.columns.map((column) => column.id)}
-          strategy={horizontalListSortingStrategy}
-        >
-          {snapshot.columns.map((column) => (
-            <SortableColumn
-              key={column.id}
-              column={column}
-              cards={cardsOf(column)}
-            />
-          ))}
-        </SortableContext>
-
-        {snapshot.orphans.length > 0 && (
-          // FR-9: cards whose column was deleted concurrently. Not draggable
-          // yet: a single client cannot produce them (stage 3).
-          <ColumnFrame
-            title={<h2 className="flex-1 px-1 font-semibold">No column</h2>}
-            className="border border-dashed"
+    <MotionConfig transition={active ? INSTANT : LAYOUT}>
+      <DndContext {...dndContextProps}>
+        <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto p-4">
+          <SortableContext
+            items={snapshot.columns.map((column) => column.id)}
+            strategy={horizontalListSortingStrategy}
           >
-            {snapshot.orphans.map((card) => (
-              <CardView key={card.id} card={card} />
-            ))}
-          </ColumnFrame>
-        )}
+            <AnimatePresence initial={false} mode="popLayout">
+              {snapshot.columns.map((column) => (
+                <motion.div key={column.id} layout="position" {...PRESENCE}>
+                  <SortableColumn
+                    column={column}
+                    cards={cardsIn(column.id, column.cards)}
+                    onOpenCard={onOpenCard}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </SortableContext>
 
-        <Button
-          variant="outline"
-          onClick={() => store.createColumn("New column")}
-          className="shrink-0"
-        >
-          <Plus /> Add column
-        </Button>
-      </div>
+          {orphans.length > 0 && (
+            // FR-9: cards whose column was deleted concurrently. They can be
+            // dragged into a real column; nothing can be dropped here.
+            <ColumnFrame
+              title={<h2 className="flex-1 px-1 font-semibold">No column</h2>}
+              className="border border-dashed"
+            >
+              {orphans.map((card) => (
+                <OrphanCard key={card.id} card={card} onOpen={onOpenCard} />
+              ))}
+            </ColumnFrame>
+          )}
 
-      <DragOverlay>
-        {activeCard && <CardView card={activeCard} preview />}
-        {activeColumn && (
-          <ColumnFrame
-            title={
-              <h2 className="flex-1 px-1 font-semibold">
-                {activeColumn.title}
-              </h2>
-            }
-            className="shadow-lg"
+          <Button
+            variant="outline"
+            onClick={() => store.createColumn("New column")}
+            className="shrink-0"
           >
-            {activeColumn.cards.map((card) => (
-              <CardView key={card.id} card={card} preview />
-            ))}
-          </ColumnFrame>
-        )}
-      </DragOverlay>
-    </DndContext>
+            <Plus /> Add column
+          </Button>
+        </div>
+
+        <DragOverlay>
+          {activeCard && <CardView card={activeCard} preview />}
+          {activeColumn && (
+            <ColumnFrame
+              title={
+                <h2 className="flex-1 px-1 font-semibold">
+                  {activeColumn.title}
+                </h2>
+              }
+              className="shadow-lg"
+            >
+              {activeColumn.cards.map((card) => (
+                <CardView key={card.id} card={card} preview />
+              ))}
+            </ColumnFrame>
+          )}
+        </DragOverlay>
+      </DndContext>
+    </MotionConfig>
   );
 }

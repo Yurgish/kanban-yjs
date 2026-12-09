@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as Y from "yjs";
-import { diffText, yTextStrategy } from "./yText.ts";
+import { yTextStrategy } from "./yText.ts";
 
 function cardIn(doc: Y.Doc, title: string) {
   const entry = doc.getMap<Y.Map<unknown>>("cards").set("c", new Y.Map());
@@ -10,30 +10,6 @@ function cardIn(doc: Y.Doc, title: string) {
 
 const sync = (from: Y.Doc, to: Y.Doc) =>
   Y.applyUpdate(to, Y.encodeStateAsUpdate(from));
-
-describe("diffText", () => {
-  it("replaces only the changed middle", () => {
-    expect(diffText("Hello world", "Hello big world")).toEqual({
-      start: 6,
-      deleteCount: 0,
-      insert: "big ",
-    });
-    expect(diffText("abc", "abc")).toEqual({
-      start: 3,
-      deleteCount: 0,
-      insert: "",
-    });
-  });
-
-  it("never splits a surrogate pair", () => {
-    // 😀 and 😁 share the high surrogate; the diff must replace the whole emoji.
-    expect(diffText("a😀b", "a😁b")).toEqual({
-      start: 1,
-      deleteCount: 2,
-      insert: "😁",
-    });
-  });
-});
 
 describe("yTextStrategy", () => {
   it("merges concurrent edits in different places (E1 precondition)", () => {

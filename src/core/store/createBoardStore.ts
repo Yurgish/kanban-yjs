@@ -13,6 +13,7 @@ import * as cards from "./cardOps.ts";
 import * as columns from "./columnOps.ts";
 import type { OpsContext } from "./context.ts";
 import * as members from "./memberOps.ts";
+import { watchRemoteCardChanges } from "./remoteChanges.ts";
 
 export interface BoardStoreOptions {
   readonly userId: string;
@@ -39,6 +40,7 @@ export function createBoardStore(
   // object between changes and does not re-render in a loop.
   let cached: BoardSnapshot | null = null;
   const listeners = new Set<() => void>();
+  const stops = new Set<() => void>();
   const onUpdate = () => {
     cached = null;
     for (const listener of listeners) listener();
@@ -48,6 +50,7 @@ export function createBoardStore(
   return {
     doc,
     config,
+    userId: options.userId,
     seedDefaultColumns: () => columns.seedDefaultColumns(ctx),
     join: (info) => members.join(ctx, info),
     createColumn: (title, beforeId) =>
@@ -70,9 +73,19 @@ export function createBoardStore(
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    onRemoteChange: (listener) => {
+      const stop = watchRemoteCardChanges(doc, listener);
+      stops.add(stop);
+      return () => {
+        stop();
+        stops.delete(stop);
+      };
+    },
     destroy: () => {
       doc.off("update", onUpdate);
       listeners.clear();
+      for (const stop of stops) stop();
+      stops.clear();
     },
   };
 }

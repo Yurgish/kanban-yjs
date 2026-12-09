@@ -1,6 +1,6 @@
 # experiments
 
-Vitest experiments for thesis chapter 4 (PRD §6). Node only: no browser, no server, no React. Import only `@core`, `@shared`, `yjs` and Vitest.
+Vitest experiments for report chapter 4 (PRD §6). Node only: no browser, no server, no React. Import only `@core`, `@shared`, `yjs` and Vitest.
 
 - The harness creates two `Y.Doc`s with **fixed `clientID`s** (A = 1, B = 2), because Yjs breaks concurrent-write ties by clientID and random IDs make results non-reproducible.
 - Updates are exchanged explicitly with `Y.encodeStateAsUpdate` / `Y.applyUpdate` in a fixed order. "Offline" means the exchange is delayed.
