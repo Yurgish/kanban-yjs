@@ -33,5 +33,5 @@
       "@experiments/*": ["./experiments/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "experiments"]
 }

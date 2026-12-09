@@ -1,0 +1,45 @@
+# kanban-yjs
+
+Local-first kanban board on Yjs, used as a test bench for comparing CRDT data structures (master's thesis). Full spec: [docs/PRD.md](docs/PRD.md). Read the relevant PRD section before starting a stage.
+
+## Commands
+
+- `npm run dev`: Vite app
+- `npm run server`: y-websocket relay on `localhost:1234`
+- `npm run experiments`: Vitest experiments (`experiments/**/*.test.ts`, Node, no browser or server)
+- `npm run typecheck`: `tsc -b`
+- `npm run lint` / `npm run lint:fix`: Biome (lint, format, import order, layer boundaries)
+
+A task is done only when `npm run lint`, `npm run typecheck` and `npm run experiments` all pass.
+
+## Layers (enforced by `biome.json`; see PRD §7.3)
+
+Imports go **down only**: `app → features → ui | sync | core → shared`. `experiments` imports only `@core`, `@shared`, `yjs` and Vitest.
+
+| Layer            | Must not import                                                          |
+| ---------------- | ------------------------------------------------------------------------ |
+| `src/shared`     | anything from the project, `yjs`, React                                  |
+| `src/core`       | React, DOM, network, IndexedDB, `y-*`, Motion, dnd-kit                   |
+| `src/sync`       | `@core`, React                                                           |
+| `src/ui`         | `@core`, `@sync`, `yjs`                                                  |
+| `src/features/*` | `@app`, other features (no relative paths into a sibling feature either) |
+
+- Between layers, import through the alias (`@core`, `@shared`, ...), which resolves to the layer's `index.ts`. Never deep-import another layer's files.
+- Inside a layer or feature, use relative imports. A feature never imports its own `@features/<name>` alias.
+- Shared logic moves down a layer. It is never copied.
+
+## Invariants
+
+- Write to the Y.Doc **only on drop**, never during a drag.
+- Fractional positions are computed **only** in `src/core/strategies/order`. The UI passes neighbour ids.
+- Each data-structure choice (`text`, `order`, `delete`) is a strategy: one interface, an A and a B implementation, one registry. Board ops never branch on the active variant.
+- Y.Doc key names live only in `src/core/doc/schema.ts`. `Card`, `Column` and `BoardSnapshot` live only in `src/core/model`.
+- A multi-field change (for example a move, or deleting a column with its cards) happens in one `doc.transact`.
+- Dependencies are pinned to exact versions (`save-exact`). Do not upgrade to Yjs 14 / `@y/y` or `@y/websocket-server` ≥ 0.1.2. Ask before adding a dependency.
+
+## Conventions
+
+- Code, comments, docs and commit messages are in **English**.
+- The data-layer code (`core`) is short and commented, because excerpts go into the thesis appendices.
+- dnd-kit uses the classic API (`@dnd-kit/core` + `@dnd-kit/sortable`). The dragged item is a `DragOverlay`; Motion `layout` animates the other items only.
+- Check current docs (Context7) before using the dnd-kit, Motion, Yjs or Biome APIs.

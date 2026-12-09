@@ -32,5 +32,250 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@core",
+                      "@sync",
+                      "@ui",
+                      "@features/*",
+                      "@app/*",
+                      "@experiments/*",
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "yjs",
+                      "y-*",
+                      "@y/*",
+                      "**/core",
+                      "**/core/**",
+                      "**/sync",
+                      "**/sync/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/features",
+                      "**/features/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "shared is the bottom layer: it imports nothing from the project or from yjs/React."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@sync",
+                      "@ui",
+                      "@features/*",
+                      "@app/*",
+                      "@experiments/*",
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "y-*",
+                      "@y/*",
+                      "motion",
+                      "motion/**",
+                      "@dnd-kit/**",
+                      "**/sync",
+                      "**/sync/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/features",
+                      "**/features/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "core does not depend on UI, network, storage or the app: only @shared and yjs."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/sync/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@core",
+                      "@ui",
+                      "@features/*",
+                      "@app/*",
+                      "@experiments/*",
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "**/core",
+                      "**/core/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/features",
+                      "**/features/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "sync works with any Y.Doc and knows nothing about the board or React."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@core",
+                      "@sync",
+                      "@features/*",
+                      "@app/*",
+                      "@experiments/*",
+                      "yjs",
+                      "y-*",
+                      "@y/*",
+                      "**/core",
+                      "**/core/**",
+                      "**/sync",
+                      "**/sync/**",
+                      "**/features",
+                      "**/features/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "ui holds domain-free visual components: no @core, @sync or yjs."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@app/*",
+                      "@features/*",
+                      "@experiments/*",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "features must not import the app or other features (inside a feature use relative imports); get cross-feature data via context or props from app."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@experiments/*"],
+                    "message": "app must not import experiments."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["experiments/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@sync",
+                      "@ui",
+                      "@features/*",
+                      "@app/*",
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "y-*",
+                      "@y/*",
+                      "motion",
+                      "motion/**",
+                      "@dnd-kit/**",
+                      "**/src/**"
+                    ],
+                    "message": "experiments depend only on @core, @shared, yjs and vitest."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
