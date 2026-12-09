@@ -28,6 +28,7 @@ Imports go **down only**: `app → features → ui | sync | core → shared`. `e
 | `src/features/*` | `@app`, other features (no relative paths into a sibling feature either) |
 
 - Between layers, import through the alias (`@core`, `@shared`, ...), which resolves to the layer's `index.ts`. Never deep-import another layer's files.
+- `@ui/*` is internal to `src/ui` (shadcn CLI output, configured in `components.json` and the root `tsconfig.json`). Add components with `npx shadcn@4.24.1 add <name>` from PowerShell; check the new imports are installed and pinned.
 - Inside a layer or feature, use relative imports. A feature never imports its own `@features/<name>` alias.
 - Shared logic moves down a layer. It is never copied.
 

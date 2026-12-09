@@ -33,6 +33,11 @@
       }
     }
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "overrides": [
     {
       "includes": ["src/shared/**"],
@@ -67,7 +72,8 @@
                       "**/features",
                       "**/features/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "@ui/*"
                     ],
                     "message": "shared is the bottom layer: it imports nothing from the project or from yjs/React."
                   }
@@ -110,7 +116,8 @@
                       "**/features",
                       "**/features/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "@ui/*"
                     ],
                     "message": "core does not depend on UI, network, storage or the app: only @shared and yjs."
                   }
@@ -148,7 +155,8 @@
                       "**/features",
                       "**/features/**",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "@ui/*"
                     ],
                     "message": "sync works with any Y.Doc and knows nothing about the board or React."
                   }
@@ -211,7 +219,8 @@
                       "@features/*",
                       "@experiments/*",
                       "**/app",
-                      "**/app/**"
+                      "**/app/**",
+                      "@ui/*"
                     ],
                     "message": "features must not import the app or other features (inside a feature use relative imports); get cross-feature data via context or props from app."
                   }
@@ -232,8 +241,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@experiments/*"],
-                    "message": "app must not import experiments."
+                    "group": ["@experiments/*", "@ui/*"],
+                    "message": "app must not import experiments or deep @ui/* paths (use @ui)."
                   }
                 ]
               }
@@ -266,7 +275,8 @@
                       "motion",
                       "motion/**",
                       "@dnd-kit/**",
-                      "**/src/**"
+                      "**/src/**",
+                      "@ui/*"
                     ],
                     "message": "experiments depend only on @core, @shared, yjs and vitest."
                   }

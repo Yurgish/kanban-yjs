@@ -79,7 +79,7 @@ Every dependency is pinned to an exact version (`.npmrc`: `save-exact=true`). Ru
 | Drag and drop      | `@dnd-kit/core` 6.3.1, `@dnd-kit/sortable` 10.0.0 | Stable classic API: sortable cards, moving between columns, sortable columns. `@dnd-kit/react` (0.x) was considered and rejected as pre-1.0                                |
 | Animations         | `motion` 15.0.2                                   | Layout animations: smooth moves, enter and exit, a card "travelling" after a remote change                                                                                 |
 | Ordering           | `fractional-indexing` 4.0.0                       | Order variant A; the alternative to `Y.Array`                                                                                                                              |
-| Styling, base UI   | Tailwind CSS v4 + shadcn/ui (planned, stage 3)    | shadcn components are copied into `src/ui`, which matches the `@ui` layer. Motion is not built in and is used separately                                                   |
+| Styling, base UI   | Tailwind CSS v4.3.5 + shadcn/ui (`new-york`)      | shadcn components are copied into `src/ui`, which matches the `@ui` layer. Motion is not built in and is used separately                                                   |
 | Lint, format       | Biome 2.6.10                                      | One tool instead of ESLint and Prettier: lint, format, import sorting, and layer boundaries via `noRestrictedImports`                                                      |
 | Tests, experiments | Vitest 5.1.2                                      | Two `Y.Doc`s in memory, deterministic update exchange                                                                                                                      |
 
@@ -191,7 +191,7 @@ Priorities: **P0** must have, **P1** should have, **P2** if time allows.
 | FR-7  | Drag columns to reorder them                                                                                   | P1       |
 | FR-8  | Motion animations: enter and exit, smooth moves of cards and columns, animation of changes made by other users | P1       |
 | FR-9  | Service column "No column" for cards that lost their column                                                    | P1       |
-| FR-10 | Keyboard alternative to dragging: ←/→/↑/↓ buttons                                                              | P2       |
+| FR-10 | Keyboard alternative to dragging: dnd-kit `KeyboardSensor` (Space to lift, arrows to move, Space to drop)      | P2       |
 
 ### 5.2 Local-first and sync
 
@@ -429,11 +429,15 @@ Each alias points directly to a layer's `index.ts`, so only the public API can b
   "@core":          ["./src/core/index.ts"],
   "@sync":          ["./src/sync/index.ts"],
   "@ui":            ["./src/ui/index.ts"],
+  "@ui/*":          ["./src/ui/*"],          // internal: only for files inside src/ui
   "@features/*":    ["./src/features/*/index.ts"],
   "@app/*":         ["./src/app/*"],
   "@experiments/*": ["./experiments/*"]
 }
 ```
+
+- `@ui/*` exists because the shadcn CLI generates path-style imports (`@ui/components/...`). It is also declared in the root `tsconfig.json`, the only file the CLI reads (`components.json` maps the shadcn aliases onto it). Biome forbids `@ui/*` everywhere outside `src/ui`, so other layers still go through `@ui`.
+- Biome parses the Tailwind v4 directives in CSS (`css.parser.tailwindDirectives`).
 
 - Vite and Vitest resolve aliases from tsconfig natively (`resolve.tsconfigPaths: true`, Vite 8), so there is one source of truth and no plugin.
 - `experiments/` is in the `include` of `tsconfig.app.json`, so the aliases also resolve there.
@@ -519,15 +523,16 @@ Known limitations of this approach:
 
 ### 8.2 Stages
 
-| Stage           | Content                                                                                                    | Result                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 1. Skeleton     | Vite, React, TypeScript, Yjs, `BoardStore` interface, default variants                                     | Board works in one client          |
-| 2. Local-first  | IndexedDB, y-websocket, Offline/Online, board by link                                                      | FR-11…FR-13                        |
-| 3. Interaction  | Drag and drop for cards and columns, column management, Motion animations, awareness, Tailwind + shadcn/ui | FR-1…FR-9, FR-14                   |
-| 4. Variants     | Second implementations of `text`, `order`, `delete`                                                        | FR-15                              |
-| 5. Experiments  | E1–E8, size and time measurements, table export                                                            | FR-16…FR-18                        |
-| 6. Report       | Screenshots, code excerpts, tables, conference abstract                                                    | Report chapters 2–4 and appendices |
-| (optional) Undo | UndoManager, buttons, hotkeys, scenario E9                                                                 | FR-19…FR-21                        |
+| Stage           | Content                                                                                      | Result                                      |
+| --------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 1. Skeleton     | Vite, React, TypeScript, Yjs, `BoardStore` interface, default variants (core, unit tests)    | Core works in tests                         |
+| 1b. Board UI    | Tailwind + shadcn/ui, column management, drag and drop for cards and columns (no animations) | Board works in one client; FR-1…FR-7, FR-10 |
+| 2. Local-first  | IndexedDB, y-websocket, Offline/Online, board by link                                        | FR-11…FR-13                                 |
+| 3. Interaction  | Motion animations, live text co-editing (card editor), "No column" drag and drop, awareness  | FR-8, FR-9, FR-14                           |
+| 4. Variants     | Second implementations of `text`, `order`, `delete`                                          | FR-15                                       |
+| 5. Experiments  | E1–E8, size and time measurements, table export                                              | FR-16…FR-18                                 |
+| 6. Report       | Screenshots, code excerpts, tables, conference abstract                                      | Report chapters 2–4 and appendices          |
+| (optional) Undo | UndoManager, buttons, hotkeys, scenario E9                                                   | FR-19…FR-21                                 |
 
 Stages 1–3 give a demo-ready app. Stages 4–5 give the research material. If time is short, keep `order` and `delete` and postpone `text`.
 

@@ -1,0 +1,6 @@
+// Public API of @ui: domain-free visual components (shadcn/ui, copied into
+// ./components). Other layers import only from here, never "@ui/...".
+export { cn } from "cn";
+export { Button, buttonVariants } from "./components/button.tsx";
+export { Input } from "./components/input.tsx";
+export { Textarea } from "./components/textarea.tsx";

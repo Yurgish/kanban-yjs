@@ -1,0 +1,124 @@
+import type { CardView as Card, ColumnView } from "@core";
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Button, cn } from "@ui";
+import { GripVertical, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
+import { useBoardStore } from "../context.ts";
+import type { DragData } from "../dnd/useBoardDnd.ts";
+import { AddCardForm } from "./AddCardForm.tsx";
+import { EditableText } from "./EditableText.tsx";
+import { SortableCard } from "./SortableCard.tsx";
+
+interface ColumnFrameProps {
+  title: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+/** The look of a column, shared by the sortable column and the drag overlay. */
+export function ColumnFrame({
+  title,
+  actions,
+  children,
+  className,
+}: ColumnFrameProps) {
+  return (
+    <section
+      className={cn(
+        "flex w-72 shrink-0 flex-col gap-2 rounded-xl bg-muted p-2",
+        className,
+      )}
+    >
+      <header className="flex items-center gap-1">
+        {title}
+        {actions}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * A column that can be dragged by its grip. It is also the drop target for
+ * cards, which is what makes empty columns reachable.
+ */
+export function SortableColumn({
+  column,
+  cards,
+}: {
+  column: ColumnView;
+  cards: readonly Card[];
+}) {
+  const store = useBoardStore();
+  const data: DragData = { kind: "column", id: column.id };
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: column.id, data });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn("flex", isDragging && "opacity-40")}
+    >
+      <ColumnFrame
+        title={
+          <>
+            <Button
+              ref={setActivatorNodeRef}
+              variant="ghost"
+              size="icon"
+              aria-label={`Drag column ${column.title}`}
+              className="size-6 cursor-grab text-muted-foreground"
+              {...attributes}
+              {...listeners}
+            >
+              <GripVertical />
+            </Button>
+            <EditableText
+              value={column.title}
+              label="column title"
+              onCommit={(title) => store.renameColumn(column.id, title)}
+              className="flex-1 font-semibold"
+            />
+          </>
+        }
+        actions={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Delete column ${column.title}`}
+            onClick={() => store.deleteColumn(column.id)}
+            className="size-6 text-muted-foreground"
+          >
+            <Trash2 />
+          </Button>
+        }
+      >
+        <SortableContext
+          items={cards.map((card) => card.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="flex min-h-8 flex-col gap-2">
+            {cards.map((card) => (
+              <SortableCard key={card.id} card={card} />
+            ))}
+          </div>
+        </SortableContext>
+        <AddCardForm columnId={column.id} />
+      </ColumnFrame>
+    </div>
+  );
+}

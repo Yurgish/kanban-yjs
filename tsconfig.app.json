@@ -28,6 +28,7 @@
       "@core": ["./src/core/index.ts"],
       "@sync": ["./src/sync/index.ts"],
       "@ui": ["./src/ui/index.ts"],
+      "@ui/*": ["./src/ui/*"],
       "@features/*": ["./src/features/*/index.ts"],
       "@app/*": ["./src/app/*"],
       "@experiments/*": ["./experiments/*"]

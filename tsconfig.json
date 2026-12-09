@@ -3,5 +3,12 @@
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
-  ]
+  ],
+  // Read only by the shadcn CLI to place components in src/ui.
+  // The real aliases live in tsconfig.app.json.
+  "compilerOptions": {
+    "paths": {
+      "@ui/*": ["./src/ui/*"]
+    }
+  }
 }
